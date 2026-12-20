@@ -10,7 +10,7 @@ Every game lives in its own folder under `games/`, ships static files, and is pl
 
 | Game | Description | Play | Stack |
 | --- | --- | --- | --- |
-| _coming soon_ | | | |
+| [STACKPULSE](games/stackpulse/) | Kinetic block-stacking puzzle: 3 modes, Pulse Core, Pulse Blast | [Play](https://pyforgedev.github.io/pyarcade/games/stackpulse/) | Vanilla JS canvas |
 
 ## Structure
 
