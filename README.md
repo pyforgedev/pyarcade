@@ -13,6 +13,7 @@ Every game lives in its own folder under `games/`, ships static files, and is pl
 | [STACKPULSE](games/stackpulse/) | Kinetic block-stacking puzzle: 3 modes, Pulse Core, Pulse Blast | [Play](https://pyforgedev.github.io/pyarcade/games/stackpulse/) | Vanilla JS canvas |
 | [Galaxy Shooter](games/galaxy-shooter/) | Vertical space shooter: alien waves, upgrades, bosses every 5 stages | [Play](https://pyforgedev.github.io/pyarcade/games/galaxy-shooter/) | React + Vite + Canvas |
 | [Flappy Sky](games/flappy-sky/) | Flappy-style flyer: 3 birds, power-ups, dynamic sky, moving pipes | [Play](https://pyforgedev.github.io/pyarcade/games/flappy-sky/) | Vanilla JS canvas |
+| [Snake.js](games/snake-js/) | Snake: 3 modes, combo multiplier, special pickups, 3 skins | [Play](https://pyforgedev.github.io/pyarcade/games/snake-js/) | Vanilla JS canvas |
 
 ## Structure
 

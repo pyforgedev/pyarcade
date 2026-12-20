@@ -14,6 +14,7 @@ Game-scoped entries use the game slug as scope, e.g. `Added (snake): ...`.
 - Added (stackpulse): STACKPULSE — kinetic block-stacking puzzle (Endless, Sprint 40, Blitz 2:00, Pulse Core/Blast, touch controls).
 - Added (galaxy-shooter): Galaxy Shooter — vertical space shooter with enemy classes, upgrade drops and bosses every 5 stages.
 - Added (flappy-sky): Flappy Sky — Flappy-style flyer with 3 birds, power-ups, dynamic sky cycle and moving pipes.
+- Added (snake-js): Snake.js — Snake with 3 modes, combo multiplier, special pickups, 3 skins and favicon set.
 - CI and Pages deploy now build any game with a `package.json` (`npm ci && npm run build`) and publish its `dist/` output.
 
 [Unreleased]: https://github.com/pyforgedev/pyarcade/commits/main
