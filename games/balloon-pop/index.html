@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BALLOON POP - Upgraded Edition</title>
+  <meta name="description" content="BALLOON POP Upgraded Edition - 60fps HTML5 Canvas shooting game with 3 weapons, 5 balloon types, 2 modes, combo multiplier, and full mobile support.">
+  <meta name="theme-color" content="#1e1640">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
+  <link rel="manifest" href="favicon/site.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #120d26;
+      --bg-mid: #1e1640;
+      --panel: rgba(24, 18, 52, 0.86);
+      --panel-border: rgba(255, 255, 255, 0.12);
+      --accent: #a855f7;
+      --pink: #f472b6;
+      --gold: #fbbf24;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --danger: #fb7185;
+      --ink: #f5f3ff;
+      --muted: #a5a1c4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background:
+        radial-gradient(110% 80% at 50% -15%, rgba(168, 85, 247, 0.34), transparent 60%),
+        radial-gradient(85% 65% at 88% 110%, rgba(244, 114, 182, 0.2), transparent 60%),
+        linear-gradient(180deg, var(--bg-mid), var(--bg-deep));
+      color: var(--ink);
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 14px 16px;
+      gap: 12px;
+    }
+
+    /* Topbar */
+    .topbar {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      backdrop-filter: blur(14px);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(236, 72, 153, 0.36);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .brand-title span {
+      color: var(--pink);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, transform 120ms ease, color 150ms ease;
+    }
+
+    .btn-pill svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .btn-pill span {
+      display: inline-block;
+      line-height: 1;
+    }
+
+    .btn-pill:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(244, 114, 182, 0.55);
+    }
+
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+
+    .btn-pill.active {
+      background: rgba(244, 114, 182, 0.18);
+      border-color: rgba(244, 114, 182, 0.6);
+      color: var(--pink);
+    }
+
+    .btn-pill.muted {
+      color: var(--muted);
+      opacity: 0.78;
+    }
+
+    /* Mobile Quick HUD */
+    .mobile-hud {
+      display: none;
+      width: 100%;
+      max-width: 560px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .mini-stat {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .mini-stat .k {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .mini-stat .v {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .mini-stat .v.pink { color: var(--pink); }
+    .mini-stat .v.gold { color: var(--gold); }
+    .mini-stat .v.cyan { color: var(--cyan); }
+
+    /* Main 3-Column Stage */
+    .stage-grid {
+      width: 100%;
+      max-width: 1120px;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 235px minmax(300px, 600px) 235px;
+      justify-content: center;
+      align-items: start;
+      gap: 16px;
+    }
+
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px;
+      backdrop-filter: blur(14px);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(244, 114, 182, 0.16);
+      color: var(--pink);
+    }
+
+    .tag.gold {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+    }
+
+    .tag.cyan {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .opt-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .opt-btn.selected {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: var(--pink);
+    }
+
+    .opt-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .opt-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    /* Buff Box */
+    .buff-box {
+      min-height: 68px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      background: rgba(10, 7, 24, 0.45);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .buff-empty {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .buff-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 70ms linear;
+    }
+
+    /* Center Stage */
+    .canvas-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .game-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: min(520px, calc(100dvh - 135px));
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.55),
+        0 0 46px rgba(168, 85, 247, 0.22);
+      background: #1a1238;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    canvas#gameCanvas.playing-cursor {
+      cursor: none;
+    }
+
+    /* Toast */
+    .toast-layer {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(20, 14, 44, 0.95);
+      border: 1px solid var(--pink);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: toastPop 2.5s ease forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.92); }
+      12% { opacity: 1; transform: translateY(0) scale(1); }
+      82% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(14, 10, 32, 0.72);
+      backdrop-filter: blur(6px);
+    }
+
+    .overlay.show { display: flex; }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 350px;
+      background: rgba(25, 19, 54, 0.96);
+      border: 1.5px solid rgba(244, 114, 182, 0.5);
+      border-radius: 20px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 22px 56px rgba(0, 0, 0, 0.6);
+    }
+
+    .overlay-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 4px;
+    }
+
+    .overlay-title {
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .overlay-title.danger { color: var(--danger); }
+
+    .overlay-desc {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .inline-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .pill-sm {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .pill-sm.selected {
+      background: rgba(244, 114, 182, 0.2);
+      border-color: var(--pink);
+      color: var(--ink);
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .score-cell {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 11px;
+      padding: 8px;
+    }
+
+    .score-cell .lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .score-cell .val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .score-cell .val.gold { color: var(--gold); }
+    .score-cell .val.pink { color: var(--pink); }
+
+    .quote-banner {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.36);
+      transition: transform 120ms ease, filter 150ms ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .hint-kbd {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--ink);
+    }
+
+    /* Right Telemetry */
+    .big-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .stat-row .k { color: var(--muted); font-weight: 500; }
+    .stat-row .v { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--ink); }
+    .stat-row .v.gold { color: var(--gold); }
+    .stat-row .v.pink { color: var(--pink); }
+    .stat-row .v.danger { color: var(--danger); }
+
+    .ach-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ach-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11px;
+      opacity: 0.55;
+    }
+
+    .ach-item.unlocked {
+      opacity: 1;
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .ach-name { font-weight: 700; color: var(--ink); }
+    .ach-req { font-size: 10px; color: var(--muted); }
+    .ach-badge { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: var(--emerald); }
+
+    /* Mobile Weapon Switcher */
+    .mobile-weapons {
+      display: none;
+      width: 100%;
+      max-width: 560px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .m-wpn-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--panel);
+      color: var(--ink);
+      font-family: inherit;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .m-wpn-btn.selected {
+      border-color: var(--pink);
+      background: rgba(244, 114, 182, 0.18);
+    }
+
+    .m-wpn-btn .n { font-size: 11px; font-weight: 800; display: block; }
+    .m-wpn-btn .s { font-size: 9px; color: var(--muted); display: block; margin-top: 2px; }
+
+    /* Guide Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(8, 5, 20, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: #171232;
+      border: 1.5px solid rgba(244, 114, 182, 0.5);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title { font-size: 17px; font-weight: 800; color: var(--pink); }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .guide-sec { margin-bottom: 14px; }
+    .guide-sec h3 {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .guide-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .guide-item strong { display: block; color: var(--ink); margin-bottom: 2px; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .app-shell { padding: 8px 10px 14px; gap: 8px; }
+      .side-col { display: none; }
+      .mobile-hud, .mobile-weapons { display: grid; }
+      .stage-grid { grid-template-columns: 1fr; justify-items: center; }
+      .game-frame {
+        max-width: 560px;
+        max-height: calc(100dvh - 215px);
+      }
+      .brand-sub { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      .topbar { padding: 7px 9px; }
+      .btn-pill { padding: 0 8px; height: 32px; font-size: 11px; }
+      .btn-pill .hide-xs { display: none; }
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+            <line x1="12" y1="2" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="22" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">BALLOON <span>POP</span></div>
+          <div class="brand-sub">Upgraded Edition • 3 Weapons, Special Balloons &amp; 60fps</div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <button id="guideBtn" class="btn-pill" type="button" title="Panduan Bermain">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+          <span>Guide</span>
+        </button>
+
+        <button id="pauseBtn" class="btn-pill" type="button" title="Pause / Resume (P)">
+          <svg id="pauseIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <span id="pauseLabel">Pause</span>
+        </button>
+
+        <button id="bgmBtn" class="btn-pill active" type="button" title="Toggle Music (B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <span id="bgmLabel" class="hide-xs">BGM On</span>
+        </button>
+
+        <button id="sfxBtn" class="btn-pill active" type="button" title="Toggle SFX (M)">
+          <svg id="sfxIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span id="sfxLabel" class="hide-xs">SFX On</span>
+        </button>
+
+        <button id="resetBtn" class="btn-pill" type="button" title="Restart Run (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span class="hide-xs">Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Quick HUD -->
+    <div class="mobile-hud" aria-label="Ringkasan Skor">
+      <div class="mini-stat">
+        <div class="k">Score</div>
+        <div id="mScore" class="v">0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k" id="mModeLbl">Time</div>
+        <div id="mModeVal" class="v pink">45s</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">Combo</div>
+        <div id="mCombo" class="v gold">x1</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">Acc</div>
+        <div id="mAcc" class="v cyan">100%</div>
+      </div>
+    </div>
+
+    <!-- Main 3-Column Stage -->
+    <main class="stage-grid">
+      <!-- Left Column: Mode, Weapon & Buffs -->
+      <aside class="side-col">
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Mode Game</span>
+            <span id="modeBadge" class="tag">TIME ATTACK</span>
+          </div>
+          <div class="opt-list" id="desktopModeList"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Pilih Senjata</span>
+            <span class="tag gold">3 LOADOUTS</span>
+          </div>
+          <div class="opt-list" id="desktopWeaponList"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Active Status</span>
+            <span id="comboBadge" class="tag cyan">x1</span>
+          </div>
+          <div class="buff-box" id="buffBox">
+            <div class="buff-empty">Tembak balon berturut-turut tanpa meleset untuk bangun Combo x5 atau tembak Balon Es!</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Column: Canvas -->
+      <section class="canvas-col">
+        <div class="game-frame" id="gameFrame">
+          <canvas id="gameCanvas" aria-label="Kanvas Game Balloon Pop"></canvas>
+          <div class="toast-layer" id="toastLayer"></div>
+
+          <!-- Start Overlay -->
+          <div class="overlay show" id="startOverlay">
+            <div class="overlay-card">
+              <div class="overlay-kicker">PyForge Shooting Range</div>
+              <div class="overlay-title">BALLOON POP</div>
+              <p class="overlay-desc">
+                Bidik balon biasa, <strong>Golden (+50)</strong>, <strong>Armored (2x Hit)</strong>, dan <strong>Freeze</strong>. Hindari menembak <strong>Balon Bom (☠)</strong>!
+              </p>
+              <div class="inline-pills" id="startModePills"></div>
+              <button id="startBtn" class="btn-primary" type="button">MULAI TEMBAK</button>
+              <div class="hint-kbd">
+                Klik / Tap balon untuk menembak • <span class="kbd">P</span> Pause • <span class="kbd">1-3</span> Ganti Senjata
+              </div>
+            </div>
+          </div>
+
+          <!-- Pause Overlay -->
+          <div class="overlay" id="pauseOverlay">
+            <div class="overlay-card">
+              <div class="overlay-kicker">Game Dijeda</div>
+              <div class="overlay-title">PAUSED</div>
+              <p class="overlay-desc">Semua balon dan timer dibekukan dengan aman.</p>
+              <div style="height:14px;"></div>
+              <button id="resumeBtn" class="btn-primary" type="button">LANJUTKAN</button>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div class="overlay" id="gameOverOverlay">
+            <div class="overlay-card">
+              <div class="overlay-kicker" id="goKicker">Sesi Selesai</div>
+              <div class="overlay-title danger">GAME OVER</div>
+              <div class="score-grid">
+                <div class="score-cell">
+                  <div class="lbl">Score</div>
+                  <div id="goScore" class="val pink">0</div>
+                </div>
+                <div class="score-cell">
+                  <div class="lbl">Best</div>
+                  <div id="goBest" class="val gold">0</div>
+                </div>
+                <div class="score-cell">
+                  <div class="lbl">Popped</div>
+                  <div id="goPopped" class="val">0</div>
+                </div>
+                <div class="score-cell">
+                  <div class="lbl">Accuracy</div>
+                  <div id="goAcc" class="val">0%</div>
+                </div>
+              </div>
+              <div class="quote-banner" id="goQuote">Sharpshooter!</div>
+              <button id="retryBtn" class="btn-primary" type="button">MAIN LAGI</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Weapon Switcher -->
+        <div class="mobile-weapons" id="mobileWeaponList" aria-label="Pilih Senjata"></div>
+      </section>
+
+      <!-- Right Column: Telemetry & Achievements -->
+      <aside class="side-col">
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Live Telemetry</span>
+            <span id="waveBadge" class="tag">WAVE 1</span>
+          </div>
+          <div id="dScore" class="big-score">0</div>
+          <div class="stat-row">
+            <span class="k">Best (Mode Ini)</span>
+            <span id="dBest" class="v gold">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="k" id="dModeLbl">Sisa Waktu</span>
+            <span id="dModeVal" class="v pink">45s</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">Balon Pecah</span>
+            <span id="dPopped" class="v">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">Akurasi</span>
+            <span id="dAcc" class="v">100%</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Achievements</span>
+            <span id="achCount" class="tag">0/5</span>
+          </div>
+          <div class="ach-list" id="achList"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Guide Modal -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="guideTitle">Panduan Balloon Pop Upgraded</div>
+        <button id="guideCloseBtn" class="modal-close" type="button" aria-label="Tutup panduan">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="guide-sec">
+        <h3>3 Senjata (Tekan 1 / 2 / 3)</h3>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <strong>Shotgun (Splash)</strong>
+            Area ledakan lebar — bisa memecahkan 2–3 balon berdekatan sekaligus!
+          </div>
+          <div class="guide-item">
+            <strong>Sniper (Piercing)</strong>
+            Langsung hancurkan Balon Armored dalam 1 tembakan + bonus 1.5x untuk Golden!
+          </div>
+          <div class="guide-item" style="grid-column: 1 / -1;">
+            <strong>Rapid Dart (Fast)</strong>
+            Tanpa jeda cooldown, cocok untuk mengejar balon cepat &amp; mempertahankan Combo x5.
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-sec">
+        <h3>Jenis Balon</h3>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <strong>Classic &amp; Golden (★)</strong>
+            Classic +10 poin. Golden kecil &amp; cepat: <strong>+50 poin</strong> + <strong>+3 detik</strong> di Time Attack!
+          </div>
+          <div class="guide-item">
+            <strong>Armored (Steel)</strong>
+            Butuh 2 tembakan (atau 1 tembakan Sniper) untuk hadiah <strong>+35 poin</strong>.
+          </div>
+          <div class="guide-item">
+            <strong>Freeze (❄)</strong>
+            Memperlambat semua balon 55% selama 4,5 detik untuk tembakan presisi.
+          </div>
+          <div class="guide-item">
+            <strong>Bomb (☠) — Bahaya!</strong>
+            Jangan ditembak! Meledak -30 poin, reset combo, dan kurangi 1 nyawa di Survival.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var LOGICAL_W = 800;
+      var LOGICAL_H = 600;
+
+      var MODES = [
+        { id: 'time', name: 'Time Attack', sub: '45 detik (+3s/Golden)' },
+        { id: 'survival', name: 'Survival', sub: '5 nyawa, endless wave' }
+      ];
+
+      var WEAPONS = [
+        { id: 'shotgun', name: 'Shotgun', short: 'Splash', sub: 'Area tembak lebar (multi-pop)', radius: 44, cd: 0.24, armorDmg: 1, goldMult: 1 },
+        { id: 'sniper', name: 'Sniper', short: '1-Hit Armor', sub: '1-shot Armor + 1.5x Golden', radius: 14, cd: 0.34, armorDmg: 2, goldMult: 1.5 },
+        { id: 'dart', name: 'Rapid Dart', short: 'No Delay', sub: 'Tembak super cepat, ringan', radius: 18, cd: 0.06, armorDmg: 1, goldMult: 1 }
+      ];
+
+      var CLASSIC_PALETTES = [
+        ['#ff6b9d', '#c44569', '#8b2e4d'],
+        ['#4facfe', '#0284c7', '#0369a1'],
+        ['#43e97b', '#10b981', '#047857'],
+        ['#fa709a', '#f59e0b', '#b45309'],
+        ['#c084fc', '#7c3aed', '#4c1d95']
+      ];
+
+      var ACHIEVEMENTS = [
+        { id: 'first_pop', name: 'First Pop', req: 'Pecahkan balon pertama' },
+        { id: 'combo_5', name: 'Hot Streak', req: 'Capai Combo x5' },
+        { id: 'armor_break', name: 'Armor Breaker', req: 'Hancurkan 3 Balon Armored' },
+        { id: 'sharpshooter', name: 'Sharpshooter', req: 'Akurasi 85%+ (min 15 pop)' },
+        { id: 'bang_jago', name: 'Bang Jago', req: 'Capai skor 800+' }
+      ];
+
+      // ---------- Safe Storage ----------
+      function readStore(k, d) {
+        try { var v = localStorage.getItem(k); return v !== null ? v : d; } catch (e) { return d; }
+      }
+      function writeStore(k, v) {
+        try { localStorage.setItem(k, String(v)); } catch (e) {}
+      }
+      function readJson(k, d) {
+        try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; }
+      }
+      function writeJson(k, o) {
+        try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {}
+      }
+
+      // ---------- Web Audio Synth ----------
+      var audioCtx = null;
+      var bgmOn = readStore('balloonUpBgm', '1') === '1';
+      var sfxOn = readStore('balloonUpSfx', '1') === '1';
+      var bgmTimer = null;
+      var bgmStep = 0;
+      var BGM_MELODY = [220, 261.63, 293.66, 329.63, 392.0, 329.63, 293.66, 261.63];
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+      }
+
+      function playTone(f1, f2, dur, type, vol, delay) {
+        if (!sfxOn) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        var t = audioCtx.currentTime + (delay || 0);
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(f1, t);
+        if (f2 && f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol || 0.13, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      function playNoise(dur, vol, cutoff) {
+        if (!sfxOn) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        var len = Math.floor(audioCtx.sampleRate * dur);
+        var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        var data = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        var src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        var filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = cutoff || 1200;
+        var gain = audioCtx.createGain();
+        var t = audioCtx.currentTime;
+        gain.gain.setValueAtTime(vol || 0.14, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(t);
+      }
+
+      var SFX = {
+        shot: function (wpnId) {
+          if (wpnId === 'shotgun') {
+            playNoise(0.14, 0.18, 950);
+            playTone(150, 45, 0.14, 'sawtooth', 0.12, 0);
+          } else if (wpnId === 'sniper') {
+            playNoise(0.09, 0.14, 2400);
+            playTone(760, 120, 0.12, 'triangle', 0.14, 0);
+          } else {
+            playTone(620, 260, 0.06, 'sine', 0.09, 0);
+          }
+        },
+        pop: function (combo) {
+          var b = 420 + (combo - 1) * 65;
+          playTone(b, b * 1.6, 0.08, 'sine', 0.12, 0);
+        },
+        gold: function () {
+          playTone(784, 784, 0.08, 'triangle', 0.14, 0);
+          playTone(1046.5, 1046.5, 0.1, 'triangle', 0.14, 0.06);
+          playTone(1318.5, 1318.5, 0.16, 'sine', 0.14, 0.12);
+        },
+        clink: function () {
+          playTone(920, 640, 0.09, 'square', 0.1, 0);
+        },
+        freeze: function () {
+          playTone(880, 320, 0.28, 'sine', 0.14, 0);
+        },
+        bomb: function () {
+          playNoise(0.32, 0.24, 520);
+          playTone(130, 34, 0.34, 'sawtooth', 0.2, 0);
+        },
+        ach: function () {
+          playTone(523.25, 523.25, 0.08, 'triangle', 0.12, 0);
+          playTone(659.25, 659.25, 0.08, 'triangle', 0.12, 0.07);
+          playTone(783.99, 783.99, 0.1, 'triangle', 0.12, 0.14);
+          playTone(1046.5, 1046.5, 0.2, 'sine', 0.14, 0.21);
+        }
+      };
+
+      function startBgm() {
+        if (!bgmOn || bgmTimer) return;
+        ensureAudio();
+        bgmTimer = setInterval(function () {
+          if (!bgmOn || state !== 'playing' || !audioCtx || audioCtx.state !== 'running') return;
+          var note = BGM_MELODY[bgmStep % BGM_MELODY.length];
+          bgmStep++;
+          var t = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(note * 1.5, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.03, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.26);
+        }, 260);
+      }
+
+      function stopBgm() {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      }
+
+      // ---------- DOM Refs ----------
+      var canvas = document.getElementById('gameCanvas');
+      var ctx = canvas.getContext('2d');
+      var gameFrame = document.getElementById('gameFrame');
+      var toastLayer = document.getElementById('toastLayer');
+
+      var startOverlay = document.getElementById('startOverlay');
+      var pauseOverlay = document.getElementById('pauseOverlay');
+      var gameOverOverlay = document.getElementById('gameOverOverlay');
+      var guideModal = document.getElementById('guideModal');
+
+      var startBtn = document.getElementById('startBtn');
+      var resumeBtn = document.getElementById('resumeBtn');
+      var retryBtn = document.getElementById('retryBtn');
+      var pauseBtn = document.getElementById('pauseBtn');
+      var pauseLabel = document.getElementById('pauseLabel');
+      var pauseIcon = document.getElementById('pauseIcon');
+      var bgmBtn = document.getElementById('bgmBtn');
+      var bgmLabel = document.getElementById('bgmLabel');
+      var sfxBtn = document.getElementById('sfxBtn');
+      var sfxLabel = document.getElementById('sfxLabel');
+      var sfxIcon = document.getElementById('sfxIcon');
+      var resetBtn = document.getElementById('resetBtn');
+      var guideBtn = document.getElementById('guideBtn');
+      var guideCloseBtn = document.getElementById('guideCloseBtn');
+
+      var desktopModeList = document.getElementById('desktopModeList');
+      var startModePills = document.getElementById('startModePills');
+      var desktopWeaponList = document.getElementById('desktopWeaponList');
+      var mobileWeaponList = document.getElementById('mobileWeaponList');
+      var buffBox = document.getElementById('buffBox');
+
+      var modeBadge = document.getElementById('modeBadge');
+      var comboBadge = document.getElementById('comboBadge');
+      var waveBadge = document.getElementById('waveBadge');
+
+      var dScore = document.getElementById('dScore');
+      var dBest = document.getElementById('dBest');
+      var dModeLbl = document.getElementById('dModeLbl');
+      var dModeVal = document.getElementById('dModeVal');
+      var dPopped = document.getElementById('dPopped');
+      var dAcc = document.getElementById('dAcc');
+      var achList = document.getElementById('achList');
+      var achCount = document.getElementById('achCount');
+
+      var mScore = document.getElementById('mScore');
+      var mModeLbl = document.getElementById('mModeLbl');
+      var mModeVal = document.getElementById('mModeVal');
+      var mCombo = document.getElementById('mCombo');
+      var mAcc = document.getElementById('mAcc');
+
+      var goKicker = document.getElementById('goKicker');
+      var goScore = document.getElementById('goScore');
+      var goBest = document.getElementById('goBest');
+      var goPopped = document.getElementById('goPopped');
+      var goAcc = document.getElementById('goAcc');
+      var goQuote = document.getElementById('goQuote');
+
+      // ---------- Game State ----------
+      var currentMode = readStore('balloonUpMode', 'time');
+      if (!MODES.some(function (m) { return m.id === currentMode; })) currentMode = 'time';
+
+      var currentWeaponId = readStore('balloonUpWpn', 'shotgun');
+      if (!WEAPONS.some(function (w) { return w.id === currentWeaponId; })) currentWeaponId = 'shotgun';
+
+      var bestByMode = readJson('balloonUpBest', { time: 0, survival: 0 });
+      var unlockedAch = readJson('balloonUpAch', {});
+
+      var state = 'start'; // start | playing | paused | gameover
+      var score = 0;
+      var popped = 0;
+      var shotsFired = 0;
+      var shotsHit = 0;
+      var armoredBroken = 0;
+      var combo = 1;
+      var maxCombo = 1;
+      var timeLeft = 45;
+      var lives = 5;
+      var elapsed = 0;
+      var freezeT = 0;
+      var FREEZE_MAX = 4.5;
+      var shotCd = 0;
+      var spawnAccum = 0;
+
+      var balloons = [];
+      var particles = [];
+      var blasts = [];
+      var popups = [];
+      var ambientOrbs = [];
+
+      var pointer = { x: LOGICAL_W / 2, y: LOGICAL_H / 2, active: false, recoil: 0 };
+      var shakeT = 0;
+      var animT = 0;
+      var lastTime = null;
+      var rafId = null;
+
+      function getWeapon() {
+        for (var i = 0; i < WEAPONS.length; i++) {
+          if (WEAPONS[i].id === currentWeaponId) return WEAPONS[i];
+        }
+        return WEAPONS[0];
+      }
+
+      function initAmbient() {
+        ambientOrbs = [];
+        for (var i = 0; i < 18; i++) {
+          ambientOrbs.push({
+            x: Math.random() * LOGICAL_W,
+            y: Math.random() * LOGICAL_H,
+            r: 20 + Math.random() * 55,
+            spd: 8 + Math.random() * 14,
+            alpha: 0.03 + Math.random() * 0.05
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        var rect = gameFrame.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(320, Math.round(rect.width * dpr));
+        canvas.height = Math.max(240, Math.round(rect.height * dpr));
+        ctx.setTransform(canvas.width / LOGICAL_W, 0, 0, canvas.height / LOGICAL_H, 0, 0);
+      }
+
+      // ---------- UI Builders ----------
+      function renderModes() {
+        desktopModeList.innerHTML = '';
+        startModePills.innerHTML = '';
+
+        MODES.forEach(function (m) {
+          var sel = m.id === currentMode;
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn' + (sel ? ' selected' : '');
+          btn.innerHTML =
+            '<div><div class="opt-name">' + m.name + '</div><div class="opt-sub">' + m.sub + '</div></div>' +
+            '<span class="tag">' + (bestByMode[m.id] || 0) + '</span>';
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectMode(m.id);
+          });
+          desktopModeList.appendChild(btn);
+
+          var pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'pill-sm' + (sel ? ' selected' : '');
+          pill.textContent = m.name;
+          pill.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectMode(m.id);
+          });
+          startModePills.appendChild(pill);
+        });
+
+        modeBadge.textContent = currentMode === 'time' ? 'TIME ATTACK' : 'SURVIVAL';
+      }
+
+      function selectMode(id) {
+        currentMode = id;
+        writeStore('balloonUpMode', id);
+        renderModes();
+        syncHud();
+      }
+
+      function renderWeapons() {
+        desktopWeaponList.innerHTML = '';
+        mobileWeaponList.innerHTML = '';
+
+        WEAPONS.forEach(function (w, idx) {
+          var sel = w.id === currentWeaponId;
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn' + (sel ? ' selected' : '');
+          btn.innerHTML =
+            '<div><div class="opt-name">' + w.name + '</div><div class="opt-sub">' + w.sub + '</div></div>' +
+            '<span class="tag gold">' + (idx + 1) + '</span>';
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectWeapon(w.id);
+          });
+          desktopWeaponList.appendChild(btn);
+
+          var mb = document.createElement('button');
+          mb.type = 'button';
+          mb.className = 'm-wpn-btn' + (sel ? ' selected' : '');
+          mb.innerHTML = '<span class="n">' + w.name + '</span><span class="s">' + w.short + '</span>';
+          mb.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectWeapon(w.id);
+          });
+          mobileWeaponList.appendChild(mb);
+        });
+      }
+
+      function selectWeapon(id) {
+        currentWeaponId = id;
+        writeStore('balloonUpWpn', id);
+        renderWeapons();
+      }
+
+      function renderAchievements() {
+        achList.innerHTML = '';
+        var doneCount = 0;
+        ACHIEVEMENTS.forEach(function (a) {
+          var done = !!unlockedAch[a.id];
+          if (done) doneCount++;
+          var el = document.createElement('div');
+          el.className = 'ach-item' + (done ? ' unlocked' : '');
+          el.innerHTML =
+            '<div><div class="ach-name">' + a.name + '</div><div class="ach-req">' + a.req + '</div></div>' +
+            '<div class="ach-badge">' + (done ? 'DONE' : 'LOCK') + '</div>';
+          achList.appendChild(el);
+        });
+        achCount.textContent = doneCount + '/' + ACHIEVEMENTS.length;
+      }
+
+      function unlockAch(id) {
+        if (unlockedAch[id]) return;
+        unlockedAch[id] = true;
+        writeJson('balloonUpAch', unlockedAch);
+        renderAchievements();
+        SFX.ach();
+        var item = ACHIEVEMENTS.find(function (a) { return a.id === id; });
+        if (item) showToast('Achievement: ' + item.name);
+      }
+
+      function showToast(text) {
+        var el = document.createElement('div');
+        el.className = 'toast';
+        el.innerHTML =
+          '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+            '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>' +
+          '</svg>' +
+          '<span>' + text + '</span>';
+        toastLayer.appendChild(el);
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2600);
+      }
+
+      function syncAudioButtons() {
+        bgmBtn.classList.toggle('active', bgmOn);
+        bgmBtn.classList.toggle('muted', !bgmOn);
+        bgmLabel.textContent = bgmOn ? 'BGM On' : 'BGM Off';
+
+        sfxBtn.classList.toggle('active', sfxOn);
+        sfxBtn.classList.toggle('muted', !sfxOn);
+        sfxLabel.textContent = sfxOn ? 'SFX On' : 'SFX Off';
+        sfxIcon.innerHTML = sfxOn
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+      }
+
+      function syncPauseButton() {
+        var isPaused = state === 'paused';
+        pauseBtn.classList.toggle('active', isPaused);
+        pauseLabel.textContent = isPaused ? 'Resume' : 'Pause';
+        pauseIcon.innerHTML = isPaused
+          ? '<polygon points="6 4 20 12 6 20 6 4"></polygon>'
+          : '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
+      }
+
+      function getAccuracy() {
+        return shotsFired === 0 ? 100 : Math.round((shotsHit / shotsFired) * 100);
+      }
+
+      function getWave() {
+        return 1 + Math.floor(elapsed / 12);
+      }
+
+      function syncHud() {
+        var best = bestByMode[currentMode] || 0;
+        var acc = getAccuracy();
+
+        dScore.textContent = String(score);
+        dBest.textContent = String(best);
+        dPopped.textContent = String(popped);
+        dAcc.textContent = acc + '%';
+        waveBadge.textContent = 'WAVE ' + getWave();
+        comboBadge.textContent = 'x' + combo;
+
+        if (currentMode === 'time') {
+          dModeLbl.textContent = 'Sisa Waktu';
+          mModeLbl.textContent = 'Time';
+          var tStr = Math.max(0, Math.ceil(timeLeft)) + 's';
+          dModeVal.textContent = tStr;
+          mModeVal.textContent = tStr;
+          dModeVal.className = 'v ' + (timeLeft <= 8 ? 'danger' : 'pink');
+        } else {
+          dModeLbl.textContent = 'Nyawa';
+          mModeLbl.textContent = 'Lives';
+          var hStr = lives + ' ♥';
+          dModeVal.textContent = hStr;
+          mModeVal.textContent = hStr;
+          dModeVal.className = 'v ' + (lives <= 1 ? 'danger' : 'pink');
+        }
+
+        mScore.textContent = String(score);
+        mCombo.textContent = 'x' + combo;
+        mAcc.textContent = acc + '%';
+
+        // Active status box
+        var rows = [];
+        if (combo > 1) {
+          var cp = Math.min(100, (combo / 5) * 100);
+          rows.push(
+            '<div>' +
+              '<div class="buff-row"><span style="color:#fbbf24;">Combo Multiplier</span><span style="color:#fbbf24;">x' + combo + '</span></div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + cp + '%;background:#fbbf24;"></div></div>' +
+            '</div>'
+          );
+        }
+        if (freezeT > 0) {
+          var fp = Math.max(0, Math.min(100, (freezeT / FREEZE_MAX) * 100));
+          rows.push(
+            '<div>' +
+              '<div class="buff-row"><span style="color:#38bdf8;">Freeze Active</span><span style="color:#38bdf8;">' + freezeT.toFixed(1) + 's</span></div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + fp + '%;background:#38bdf8;"></div></div>' +
+            '</div>'
+          );
+        }
+        if (rows.length === 0) {
+          buffBox.innerHTML = '<div class="buff-empty">Tembak balon berturut-turut tanpa meleset untuk bangun Combo x5 atau tembak Balon Es!</div>';
+        } else {
+          buffBox.innerHTML = rows.join('');
+        }
+      }
+
+      // ---------- Balloon Spawning ----------
+      function spawnBalloon() {
+        var wave = getWave();
+        var roll = Math.random();
+        var type = 'classic';
+        if (roll < 0.11) type = 'bomb';
+        else if (roll < 0.21) type = 'golden';
+        else if (roll < 0.35 && wave >= 1) type = 'armored';
+        else if (roll < 0.43 && freezeT <= 0) type = 'freeze';
+
+        var r = type === 'golden' ? 24 : (type === 'armored' ? 35 : 31);
+        var margin = r + 26;
+        var baseX = margin + Math.random() * (LOGICAL_W - margin * 2);
+        var speedMult = 1 + (wave - 1) * 0.12;
+        var vy = (type === 'golden' ? 148 : (type === 'armored' ? 76 : 96 + Math.random() * 34)) * speedMult;
+
+        var palette = CLASSIC_PALETTES[Math.floor(Math.random() * CLASSIC_PALETTES.length)];
+        if (type === 'golden') palette = ['#fef08a', '#f59e0b', '#b45309'];
+        else if (type === 'armored') palette = ['#cbd5e1', '#64748b', '#1e293b'];
+        else if (type === 'freeze') palette = ['#bae6fd', '#0284c7', '#0c4a6e'];
+        else if (type === 'bomb') palette = ['#475569', '#0f172a', '#ef4444'];
+
+        balloons.push({
+          x: baseX,
+          baseX: baseX,
+          y: LOGICAL_H + r + 24,
+          r: r,
+          vy: vy,
+          swayAmp: type === 'golden' ? 34 : 14 + Math.random() * 14,
+          swayFreq: type === 'golden' ? 3.2 : 1.4 + Math.random() * 1.1,
+          phase: Math.random() * Math.PI * 2,
+          type: type,
+          hp: type === 'armored' ? 2 : 1,
+          maxHp: type === 'armored' ? 2 : 1,
+          palette: palette
+        });
+      }
+
+      // ---------- Particles & FX ----------
+      function spawnShards(x, y, color, count) {
+        for (var i = 0; i < count; i++) {
+          var a = Math.random() * Math.PI * 2;
+          var s = 60 + Math.random() * 190;
+          particles.push({
+            x: x, y: y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s - 40,
+            r: 2.5 + Math.random() * 4,
+            color: color,
+            life: 0.35 + Math.random() * 0.35,
+            maxLife: 0.7
+          });
+        }
+      }
+
+      function spawnPopup(x, y, text, color) {
+        popups.push({ x: x, y: y, text: text, color: color, life: 0.85, maxLife: 0.85 });
+      }
+
+      // ---------- Shooting Mechanics ----------
+      function fireAt(lx, ly) {
+        if (state !== 'playing' || shotCd > 0) return;
+        var wpn = getWeapon();
+        shotCd = wpn.cd;
+        shotsFired++;
+        pointer.recoil = 1;
+        SFX.shot(wpn.id);
+
+        blasts.push({ x: lx, y: ly, r: wpn.radius, life: 0.18, maxLife: 0.18 });
+
+        var hitAny = false;
+        var hitBomb = false;
+
+        // Check from topmost (last drawn) to bottom
+        for (var i = balloons.length - 1; i >= 0; i--) {
+          var b = balloons[i];
+          var dx = lx - b.x;
+          var dy = ly - b.y;
+          var hitDist = b.r + (wpn.id === 'shotgun' ? wpn.radius * 0.72 : 8);
+          if (dx * dx + dy * dy <= hitDist * hitDist) {
+            hitAny = true;
+
+            if (b.type === 'bomb') {
+              hitBomb = true;
+              balloons.splice(i, 1);
+              SFX.bomb();
+              shakeT = 0.32;
+              combo = 1;
+              score = Math.max(0, score - 30);
+              spawnShards(b.x, b.y, '#ef4444', 24);
+              spawnShards(b.x, b.y, '#f59e0b', 14);
+              spawnPopup(b.x, b.y, 'BOOM! -30', '#fb7185');
+              if (currentMode === 'survival') {
+                lives--;
+                if (lives <= 0) {
+                  triggerGameOver('Terkena Ledakan Bom!');
+                  return;
+                }
+              }
+              if (wpn.id !== 'shotgun') break;
+              continue;
+            }
+
+            b.hp -= wpn.armorDmg;
+            if (b.hp > 0) {
+              // Armored crack
+              SFX.clink();
+              spawnShards(b.x, b.y, '#e2e8f0', 8);
+              spawnPopup(b.x, b.y - 10, 'CRACK!', '#cbd5e1');
+            } else {
+              // Popped!
+              balloons.splice(i, 1);
+              popped++;
+              combo = Math.min(5, combo + 1);
+              if (combo > maxCombo) maxCombo = combo;
+
+              var basePts = b.type === 'golden' ? Math.round(50 * wpn.goldMult) : (b.type === 'armored' ? 35 : (b.type === 'freeze' ? 20 : 10));
+              var gained = basePts * combo;
+              score += gained;
+
+              if (b.type === 'golden') {
+                SFX.gold();
+                if (currentMode === 'time') timeLeft = Math.min(99, timeLeft + 3);
+                spawnPopup(b.x, b.y, '+' + gained + (currentMode === 'time' ? ' (+3s)' : ' ★'), '#fde047');
+              } else if (b.type === 'freeze') {
+                SFX.freeze();
+                freezeT = FREEZE_MAX;
+                spawnPopup(b.x, b.y, 'FREEZE! +' + gained, '#38bdf8');
+              } else if (b.type === 'armored') {
+                armoredBroken++;
+                SFX.pop(combo);
+                spawnPopup(b.x, b.y, '+' + gained + ' ARMOR', '#e2e8f0');
+                if (armoredBroken >= 3) unlockAch('armor_break');
+              } else {
+                SFX.pop(combo);
+                spawnPopup(b.x, b.y, '+' + gained + (combo > 1 ? ' x' + combo : ''), '#ffffff');
+              }
+
+              spawnShards(b.x, b.y, b.palette[0], 14);
+              spawnShards(b.x, b.y, b.palette[1], 8);
+
+              unlockAch('first_pop');
+              if (combo >= 5) unlockAch('combo_5');
+              if (score >= 800) unlockAch('bang_jago');
+
+              if (score > (bestByMode[currentMode] || 0)) {
+                bestByMode[currentMode] = score;
+                writeJson('balloonUpBest', bestByMode);
+                renderModes();
+              }
+            }
+
+            // Non-shotgun hits 1 balloon per click
+            if (wpn.id !== 'shotgun') break;
+          }
+        }
+
+        if (hitAny && !hitBomb) {
+          shotsHit++;
+          if (popped >= 15 && getAccuracy() >= 85) unlockAch('sharpshooter');
+        } else if (!hitAny) {
+          combo = 1;
+          spawnPopup(lx, ly - 6, 'MISS', 'rgba(255,255,255,0.45)');
+        }
+
+        syncHud();
+      }
+
+      // ---------- Flow Control ----------
+      function startRun() {
+        ensureAudio();
+        state = 'playing';
+        score = 0;
+        popped = 0;
+        shotsFired = 0;
+        shotsHit = 0;
+        armoredBroken = 0;
+        combo = 1;
+        maxCombo = 1;
+        timeLeft = 45;
+        lives = 5;
+        elapsed = 0;
+        freezeT = 0;
+        shotCd = 0;
+        spawnAccum = 0;
+
+        balloons = [];
+        particles = [];
+        blasts = [];
+        popups = [];
+        shakeT = 0;
+
+        // Spawn initial 3 balloons
+        for (var i = 0; i < 3; i++) {
+          spawnBalloon();
+          balloons[i].y = LOGICAL_H - 30 - i * 55;
+        }
+
+        startOverlay.classList.remove('show');
+        pauseOverlay.classList.remove('show');
+        gameOverOverlay.classList.remove('show');
+        canvas.classList.add('playing-cursor');
+        syncPauseButton();
+        syncHud();
+        startBgm();
+      }
+
+      function resetToStart() {
+        stopBgm();
+        state = 'start';
+        balloons = [];
+        particles = [];
+        blasts = [];
+        popups = [];
+        canvas.classList.remove('playing-cursor');
+        pauseOverlay.classList.remove('show');
+        gameOverOverlay.classList.remove('show');
+        startOverlay.classList.add('show');
+        syncPauseButton();
+        syncHud();
+      }
+
+      function togglePause() {
+        if (state === 'playing') {
+          state = 'paused';
+          stopBgm();
+          canvas.classList.remove('playing-cursor');
+          pauseOverlay.classList.add('show');
+          syncPauseButton();
+        } else if (state === 'paused') {
+          state = 'playing';
+          lastTime = null;
+          canvas.classList.add('playing-cursor');
+          pauseOverlay.classList.remove('show');
+          syncPauseButton();
+          startBgm();
+        }
+      }
+
+      function triggerGameOver(reason) {
+        if (state === 'gameover') return;
+        state = 'gameover';
+        stopBgm();
+        canvas.classList.remove('playing-cursor');
+
+        if (score > (bestByMode[currentMode] || 0)) {
+          bestByMode[currentMode] = score;
+          writeJson('balloonUpBest', bestByMode);
+          renderModes();
+        }
+
+        var acc = getAccuracy();
+        goKicker.textContent = reason || 'Sesi Selesai';
+        goScore.textContent = String(score);
+        goBest.textContent = String(bestByMode[currentMode] || 0);
+        goPopped.textContent = String(popped);
+        goAcc.textContent = acc + '%';
+
+        if (score >= 800) goQuote.textContent = 'Aim bot absolut! Balon tak punya kesempatan!';
+        else if (acc >= 80 && popped >= 10) goQuote.textContent = 'Sharpshooter sejati! Akurasi luar biasa!';
+        else if (popped >= 15) goQuote.textContent = 'Mantap! Coba pakai Sniper buat hajar Balon Armored!';
+        else goQuote.textContent = 'Balonnya masih banyak yang kabur — gas ulang lagi!';
+
+        gameOverOverlay.classList.add('show');
+        syncPauseButton();
+        syncHud();
+      }
+
+      // ---------- Update Loop ----------
+      function update(dt) {
+        animT += dt;
+        if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
+        if (pointer.recoil > 0) pointer.recoil = Math.max(0, pointer.recoil - dt * 6);
+
+        for (var o = 0; o < ambientOrbs.length; o++) {
+          ambientOrbs[o].y -= ambientOrbs[o].spd * dt;
+          if (ambientOrbs[o].y < -ambientOrbs[o].r) {
+            ambientOrbs[o].y = LOGICAL_H + ambientOrbs[o].r;
+            ambientOrbs[o].x = Math.random() * LOGICAL_W;
+          }
+        }
+
+        for (var p = particles.length - 1; p >= 0; p--) {
+          var pt = particles[p];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 360 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(p, 1);
+        }
+
+        for (var bl = blasts.length - 1; bl >= 0; bl--) {
+          blasts[bl].life -= dt;
+          if (blasts[bl].life <= 0) blasts.splice(bl, 1);
+        }
+
+        for (var u = popups.length - 1; u >= 0; u--) {
+          popups[u].y -= 36 * dt;
+          popups[u].life -= dt;
+          if (popups[u].life <= 0) popups.splice(u, 1);
+        }
+
+        if (state !== 'playing') return;
+
+        elapsed += dt;
+        if (shotCd > 0) shotCd = Math.max(0, shotCd - dt);
+        if (freezeT > 0) freezeT = Math.max(0, freezeT - dt);
+
+        if (currentMode === 'time') {
+          timeLeft -= dt;
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            triggerGameOver('Waktu Habis!');
+            return;
+          }
+        }
+
+        // Spawn rate accelerates by wave
+        var spawnInterval = Math.max(0.36, 0.85 - (getWave() - 1) * 0.08);
+        spawnAccum += dt;
+        while (spawnAccum >= spawnInterval) {
+          spawnAccum -= spawnInterval;
+          if (balloons.length < 18) spawnBalloon();
+        }
+
+        var speedFactor = freezeT > 0 ? 0.45 : 1;
+        for (var i = balloons.length - 1; i >= 0; i--) {
+          var b = balloons[i];
+          b.y -= b.vy * speedFactor * dt;
+          b.phase += b.swayFreq * speedFactor * dt;
+          b.x = b.baseX + Math.sin(b.phase) * b.swayAmp;
+
+          // Escaped top
+          if (b.y + b.r * 1.4 < 0) {
+            balloons.splice(i, 1);
+            if (currentMode === 'survival' && b.type !== 'bomb' && b.type !== 'freeze') {
+              lives--;
+              combo = 1;
+              shakeT = 0.2;
+              if (lives <= 0) {
+                triggerGameOver('Terlalu Banyak Balon Lolos!');
+                return;
+              }
+            }
+          }
+        }
+
+        syncHud();
+      }
+
+      // ---------- Rendering ----------
+      function drawBackground() {
+        var grad = ctx.createLinearGradient(0, 0, LOGICAL_W, LOGICAL_H);
+        grad.addColorStop(0, '#312e81');
+        grad.addColorStop(0.5, '#4c1d95');
+        grad.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        // Subtle grid pattern
+        ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+        ctx.lineWidth = 1;
+        for (var x = 0; x < LOGICAL_W; x += 40) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, LOGICAL_H); ctx.stroke();
+        }
+        for (var y = 0; y < LOGICAL_H; y += 40) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(LOGICAL_W, y); ctx.stroke();
+        }
+
+        // Ambient floating orbs
+        for (var i = 0; i < ambientOrbs.length; i++) {
+          var o = ambientOrbs[i];
+          ctx.fillStyle = 'rgba(255,255,255,' + o.alpha.toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (freezeT > 0) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+          ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+        }
+      }
+
+      function drawBalloon(b) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+
+        // Wavy string
+        ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(0, b.r * 1.15);
+        ctx.quadraticCurveTo(Math.sin(b.phase * 1.5) * 6, b.r * 1.15 + 16, 0, b.r * 1.15 + 32);
+        ctx.stroke();
+
+        // Balloon body
+        var bg = ctx.createRadialGradient(-b.r * 0.3, -b.r * 0.3, b.r * 0.12, 0, 0, b.r * 1.2);
+        bg.addColorStop(0, b.palette[0]);
+        bg.addColorStop(1, b.palette[1]);
+
+        ctx.shadowColor = b.type === 'golden' ? 'rgba(251,191,36,0.55)' : (b.type === 'bomb' ? 'rgba(239,68,68,0.45)' : 'rgba(0,0,0,0.35)');
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = b.palette[2];
+        ctx.lineWidth = b.type === 'armored' ? 3 : 1.8;
+
+        ctx.beginPath();
+        ctx.ellipse(0, 0, b.r * 0.9, b.r * 1.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Knot
+        ctx.fillStyle = b.palette[2];
+        ctx.beginPath();
+        ctx.moveTo(-4, b.r * 1.1);
+        ctx.lineTo(4, b.r * 1.1);
+        ctx.lineTo(0, b.r * 1.24);
+        ctx.closePath();
+        ctx.fill();
+
+        // Glossy shine
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.beginPath();
+        ctx.ellipse(-b.r * 0.32, -b.r * 0.36, b.r * 0.2, b.r * 0.34, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Special emblems
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (b.type === 'golden') {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 18px "Inter", sans-serif';
+          ctx.fillText('★', 0, 2);
+        } else if (b.type === 'freeze') {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 20px "Inter", sans-serif';
+          ctx.fillText('❄', 0, 2);
+        } else if (b.type === 'bomb') {
+          ctx.fillStyle = '#fb7185';
+          ctx.font = '800 20px "Inter", sans-serif';
+          ctx.fillText('☠', 0, 2);
+        } else if (b.type === 'armored') {
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '800 12px "JetBrains Mono", monospace';
+          ctx.fillText(b.hp === 2 ? 'ARMOR' : 'CRACK', 0, 2);
+          if (b.hp === 1) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-12, -14);
+            ctx.lineTo(-2, -2);
+            ctx.lineTo(-8, 10);
+            ctx.lineTo(8, 18);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawCrosshair() {
+        if (state !== 'playing' || !pointer.active) return;
+        var wpn = getWeapon();
+        var hovering = false;
+        for (var i = 0; i < balloons.length; i++) {
+          var b = balloons[i];
+          var dx = pointer.x - b.x;
+          var dy = pointer.y - b.y;
+          if (dx * dx + dy * dy <= (b.r + 12) * (b.r + 12)) {
+            hovering = true;
+            break;
+          }
+        }
+
+        var r = (wpn.id === 'shotgun' ? 24 : 15) + pointer.recoil * 9;
+        var col = hovering ? '#fb7185' : '#ffffff';
+
+        ctx.save();
+        ctx.translate(pointer.x, pointer.y);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crosshair ticks
+        var gap = r + 5;
+        ctx.beginPath();
+        ctx.moveTo(-gap, 0); ctx.lineTo(-r + 4, 0);
+        ctx.moveTo(r - 4, 0); ctx.lineTo(gap, 0);
+        ctx.moveTo(0, -gap); ctx.lineTo(0, -r + 4);
+        ctx.moveTo(0, r - 4); ctx.lineTo(0, gap);
+        ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.save();
+        if (shakeT > 0) {
+          var m = shakeT * 20;
+          ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
+        }
+
+        drawBackground();
+
+        // Balloons
+        for (var i = 0; i < balloons.length; i++) {
+          drawBalloon(balloons[i]);
+        }
+
+        // Shot blast rings
+        for (var bl = 0; bl < blasts.length; bl++) {
+          var ring = blasts[bl];
+          var prog = 1 - ring.life / ring.maxLife;
+          ctx.save();
+          ctx.globalAlpha = 1 - prog;
+          ctx.strokeStyle = '#f472b6';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(ring.x, ring.y, ring.r * (0.4 + prog * 0.7), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Particles
+        for (var p = 0; p < particles.length; p++) {
+          var pt = particles[p];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Popups
+        for (var u = 0; u < popups.length; u++) {
+          var pp = popups[u];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
+          ctx.font = '800 15px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.fillText(pp.text, pp.x + 1, pp.y + 1);
+          ctx.fillStyle = pp.color;
+          ctx.fillText(pp.text, pp.x, pp.y);
+          ctx.restore();
+        }
+
+        drawCrosshair();
+        ctx.restore();
+      }
+
+      function loop(now) {
+        var dt = 0;
+        if (lastTime !== null) dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        update(dt);
+        render();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // ---------- Pointer & Keyboard ----------
+      function toLogical(clientX, clientY) {
+        var rect = canvas.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * LOGICAL_W,
+          y: ((clientY - rect.top) / rect.height) * LOGICAL_H
+        };
+      }
+
+      canvas.addEventListener('pointermove', function (e) {
+        var pt = toLogical(e.clientX, e.clientY);
+        pointer.x = pt.x;
+        pointer.y = pt.y;
+        pointer.active = e.pointerType === 'mouse';
+      });
+
+      canvas.addEventListener('pointerleave', function () {
+        pointer.active = false;
+      });
+
+      canvas.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        var pt = toLogical(e.clientX, e.clientY);
+        pointer.x = pt.x;
+        pointer.y = pt.y;
+        fireAt(pt.x, pt.y);
+      });
+
+      startBtn.addEventListener('click', startRun);
+      retryBtn.addEventListener('click', startRun);
+      resumeBtn.addEventListener('click', togglePause);
+      pauseBtn.addEventListener('click', function () {
+        if (state === 'playing' || state === 'paused') togglePause();
+      });
+
+      bgmBtn.addEventListener('click', function () {
+        bgmOn = !bgmOn;
+        writeStore('balloonUpBgm', bgmOn ? '1' : '0');
+        if (bgmOn && state === 'playing') startBgm();
+        else stopBgm();
+        syncAudioButtons();
+      });
+
+      sfxBtn.addEventListener('click', function () {
+        sfxOn = !sfxOn;
+        writeStore('balloonUpSfx', sfxOn ? '1' : '0');
+        syncAudioButtons();
+        if (sfxOn) SFX.pop(2);
+      });
+
+      resetBtn.addEventListener('click', resetToStart);
+
+      guideBtn.addEventListener('click', function () {
+        if (state === 'playing') togglePause();
+        guideModal.classList.add('open');
+      });
+
+      guideCloseBtn.addEventListener('click', function () {
+        guideModal.classList.remove('open');
+      });
+
+      guideModal.addEventListener('click', function (e) {
+        if (e.target === guideModal) guideModal.classList.remove('open');
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.repeat) return;
+        var k = e.key.toLowerCase();
+        if (e.key === 'Escape') {
+          if (guideModal.classList.contains('open')) guideModal.classList.remove('open');
+          else if (state === 'playing' || state === 'paused') togglePause();
+          return;
+        }
+        if (guideModal.classList.contains('open')) return;
+        if (k === 'p') { if (state === 'playing' || state === 'paused') togglePause(); }
+        else if (k === 'm') sfxBtn.click();
+        else if (k === 'b') bgmBtn.click();
+        else if (k === 'r') resetToStart();
+        else if (k === '1') selectWeapon('shotgun');
+        else if (k === '2') selectWeapon('sniper');
+        else if (k === '3') selectWeapon('dart');
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      window.addEventListener('load', function () {
+        initAmbient();
+        resizeCanvas();
+        renderModes();
+        renderWeapons();
+        renderAchievements();
+        syncAudioButtons();
+        syncPauseButton();
+        syncHud();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

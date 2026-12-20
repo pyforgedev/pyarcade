@@ -14,6 +14,7 @@ Every game lives in its own folder under `games/`, ships static files, and is pl
 | [Galaxy Shooter](games/galaxy-shooter/) | Vertical space shooter: alien waves, upgrades, bosses every 5 stages | [Play](https://pyforgedev.github.io/pyarcade/games/galaxy-shooter/) | React + Vite + Canvas |
 | [Flappy Sky](games/flappy-sky/) | Flappy-style flyer: 3 birds, power-ups, dynamic sky, moving pipes | [Play](https://pyforgedev.github.io/pyarcade/games/flappy-sky/) | Vanilla JS canvas |
 | [Snake.js](games/snake-js/) | Snake: 3 modes, combo multiplier, special pickups, 3 skins | [Play](https://pyforgedev.github.io/pyarcade/games/snake-js/) | Vanilla JS canvas |
+| [Balloon Pop](games/balloon-pop/) | Balloon shooter: Time Attack & Survival, 3 weapons, 5 balloon types | [Play](https://pyforgedev.github.io/pyarcade/games/balloon-pop/) | Vanilla JS canvas |
 
 ## Structure
 
