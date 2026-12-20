@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Flappy Sky — Upgraded Edition</title>
+  <meta name="description" content="Flappy Sky — Upgraded canvas arcade game with smooth 60fps physics, 3 bird perks, power-ups, dynamic sky cycle, and moving pipes.">
+  <meta name="theme-color" content="#0c1b16">
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #07110e;
+      --bg-pine: #0c1b16;
+      --panel: rgba(15, 30, 25, 0.84);
+      --panel-border: rgba(255, 255, 255, 0.1);
+      --accent: #f8c948;
+      --accent-glow: rgba(248, 201, 72, 0.28);
+      --emerald: #34d399;
+      --cyan: #38bdf8;
+      --danger: #fb7185;
+      --ink: #ecf5f0;
+      --muted: #8ea69a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background:
+        radial-gradient(110% 80% at 50% -10%, rgba(52, 211, 153, 0.18), transparent 60%),
+        radial-gradient(80% 60% at 85% 110%, rgba(56, 189, 248, 0.14), transparent 60%),
+        linear-gradient(180deg, var(--bg-pine), var(--bg-deep));
+      color: var(--ink);
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 14px 16px;
+      gap: 12px;
+    }
+
+    /* Topbar */
+    .topbar {
+      width: 100%;
+      max-width: 1020px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      backdrop-filter: blur(12px);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #16211c;
+      box-shadow: 0 4px 14px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, transform 120ms ease, color 150ms ease;
+    }
+
+    .btn-pill svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .btn-pill span {
+      display: inline-block;
+      line-height: 1;
+    }
+
+    .btn-pill:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(248, 201, 72, 0.45);
+    }
+
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+
+    .btn-pill.active {
+      background: rgba(248, 201, 72, 0.16);
+      border-color: rgba(248, 201, 72, 0.55);
+      color: var(--accent);
+    }
+
+    .btn-pill.muted {
+      color: var(--muted);
+      opacity: 0.78;
+    }
+
+    /* Mobile quick HUD */
+    .mobile-hud {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .mini-stat {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .mini-stat .k {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .mini-stat .v {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .mini-stat .v.gold { color: var(--accent); }
+    .mini-stat .v.cyan { color: var(--cyan); }
+
+    /* Main 3-column stage */
+    .stage-grid {
+      width: 100%;
+      max-width: 1020px;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 245px minmax(280px, 390px) 245px;
+      justify-content: center;
+      align-items: start;
+      gap: 18px;
+    }
+
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px;
+      backdrop-filter: blur(12px);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--accent);
+    }
+
+    /* Bird selector cards */
+    .bird-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bird-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .bird-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .bird-btn.selected {
+      background: rgba(248, 201, 72, 0.13);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(248, 201, 72, 0.25);
+    }
+
+    .bird-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .bird-info {
+      min-width: 0;
+    }
+
+    .bird-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .bird-perk {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    /* Active Buffs */
+    .buff-box {
+      min-height: 66px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.22);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .buff-empty {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .buff-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .buff-bar-wrap {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .buff-bar {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 80ms linear;
+    }
+
+    /* Canvas Wrapper */
+    .canvas-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .game-frame {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 9 / 16;
+      max-height: min(690px, calc(100dvh - 108px));
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.6),
+        0 0 42px rgba(52, 211, 153, 0.14),
+        0 0 0 5px rgba(248, 201, 72, 0.06);
+      background: #0b1815;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Toast notification inside frame */
+    .toast-layer {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      width: 88%;
+    }
+
+    .toast {
+      background: rgba(12, 24, 20, 0.94);
+      border: 1px solid var(--accent);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: toastPop 2.6s ease forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.92); }
+      12% { opacity: 1; transform: translateY(0) scale(1); }
+      82% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    }
+
+    /* Overlay Screens inside game frame */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(6, 14, 12, 0.62);
+      backdrop-filter: blur(4px);
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 310px;
+      background: rgba(14, 27, 23, 0.96);
+      border: 1.5px solid rgba(248, 201, 72, 0.55);
+      border-radius: 20px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.6);
+    }
+
+    .overlay-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      margin-bottom: 4px;
+    }
+
+    .overlay-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .overlay-title.danger {
+      color: var(--danger);
+    }
+
+    .overlay-desc {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .score-cell {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 9px 8px;
+    }
+
+    .score-cell .lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .score-cell .val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .score-cell .val.gold {
+      color: var(--accent);
+    }
+
+    .medal-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(248, 201, 72, 0.1);
+      border: 1px solid rgba(248, 201, 72, 0.3);
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #141f1a;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(248, 201, 72, 0.32);
+      transition: transform 120ms ease, filter 150ms ease, opacity 150ms ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .hint-kbd {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--ink);
+    }
+
+    /* Right Stats Panel */
+    .big-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12px;
+    }
+
+    .stat-row .k {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .stat-row .v {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .stat-row .v.gold { color: var(--accent); }
+    .stat-row .v.emerald { color: var(--emerald); }
+
+    /* Achievements list */
+    .ach-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ach-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      opacity: 0.55;
+      transition: all 200ms ease;
+    }
+
+    .ach-item.unlocked {
+      opacity: 1;
+      background: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .ach-name {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ach-req {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .ach-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    /* Mobile Bird Switcher */
+    .mobile-birds {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .m-bird-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 7px 6px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--panel);
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .m-bird-btn.selected {
+      border-color: var(--accent);
+      background: rgba(248, 201, 72, 0.14);
+    }
+
+    .m-bird-btn .n {
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .m-bird-btn .p {
+      font-size: 9px;
+      color: var(--muted);
+    }
+
+    /* Guide Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(4, 10, 8, 0.76);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: #0e1d18;
+      border: 1.5px solid rgba(248, 201, 72, 0.45);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .guide-sec {
+      margin-bottom: 14px;
+    }
+
+    .guide-sec h3 {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      margin-bottom: 6px;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .guide-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .guide-item strong {
+      display: block;
+      color: var(--ink);
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 920px) {
+      .app-shell {
+        padding: 8px 10px 12px;
+        gap: 8px;
+      }
+      .side-col {
+        display: none;
+      }
+      .mobile-hud,
+      .mobile-birds {
+        display: grid;
+      }
+      .stage-grid {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      .game-frame {
+        max-height: calc(100dvh - 205px);
+        width: auto;
+        max-width: 100%;
+      }
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar {
+        padding: 7px 9px;
+      }
+      .btn-pill {
+        padding: 0 8px;
+        height: 32px;
+        font-size: 11px;
+      }
+      .btn-pill .hide-xs {
+        display: none;
+      }
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 7h.01"></path>
+            <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"></path>
+            <path d="m20 7 2 .5-2 .5"></path>
+            <path d="M10 18v3"></path>
+            <path d="M14 17.75V21"></path>
+            <path d="M7 18a6 6 0 0 0 3.84-10.61"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">FLAPPY SKY</div>
+          <div class="brand-sub">Upgraded Edition • Smooth 60fps &amp; Dynamic Sky</div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <button id="guideBtn" class="btn-pill" type="button" title="Panduan Bermain">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+          <span>Guide</span>
+        </button>
+
+        <button id="pauseBtn" class="btn-pill" type="button" title="Pause / Resume (P)">
+          <svg id="pauseIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <span id="pauseLabel">Pause</span>
+        </button>
+
+        <button id="bgmBtn" class="btn-pill active" type="button" title="Toggle Music (B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <span id="bgmLabel" class="hide-xs">BGM On</span>
+        </button>
+
+        <button id="sfxBtn" class="btn-pill active" type="button" title="Toggle SFX (M)">
+          <svg id="sfxIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span id="sfxLabel" class="hide-xs">SFX On</span>
+        </button>
+
+        <button id="resetBtn" class="btn-pill" type="button" title="Restart Run (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span class="hide-xs">Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Compact HUD -->
+    <div class="mobile-hud" aria-label="Ringkasan Skor">
+      <div class="mini-stat">
+        <div class="k">Score</div>
+        <div id="mScore" class="v">0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">Best</div>
+        <div id="mBest" class="v gold">0</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">Speed</div>
+        <div id="mSpeed" class="v cyan">1.0x</div>
+      </div>
+      <div class="mini-stat">
+        <div class="k">Buff</div>
+        <div id="mBuff" class="v">—</div>
+      </div>
+    </div>
+
+    <!-- Main 3-Column Stage -->
+    <main class="stage-grid">
+      <!-- Left Column: Bird Hangar + Active Buffs -->
+      <aside class="side-col">
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Pilih Burung</span>
+            <span class="tag">3 PERKS</span>
+          </div>
+          <div class="bird-list" id="desktopBirdList"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Active Power-Up</span>
+            <span id="skyBadge" class="tag">MORNING</span>
+          </div>
+          <div class="buff-box" id="buffBox">
+            <div class="buff-empty">Belum ada buff aktif.<br>Ambil Shield atau Feather di celah pipa!</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Column: Game Canvas -->
+      <section class="canvas-col">
+        <div class="game-frame" id="gameFrame">
+          <canvas id="gameCanvas" aria-label="Kanvas Game Flappy Sky"></canvas>
+          <div class="toast-layer" id="toastLayer"></div>
+
+          <!-- Start Overlay -->
+          <div class="overlay show" id="startOverlay">
+            <div class="overlay-card">
+              <div class="overlay-kicker">PyForge Arcade</div>
+              <div class="overlay-title">FLAPPY SKY</div>
+              <p class="overlay-desc">
+                Terbang melewati pipa, kumpulkan <strong>Bintang (+2)</strong>, <strong>Shield</strong>, &amp; <strong>Slow-Mo Feather</strong>. Pipa mulai bergerak di skor 12+!
+              </p>
+              <div class="score-grid">
+                <div class="score-cell">
+                  <div class="lbl">Best Score</div>
+                  <div id="startBest" class="val gold">0</div>
+                </div>
+                <div class="score-cell">
+                  <div class="lbl">Burung</div>
+                  <div id="startBirdName" class="val" style="font-size:15px;padding-top:4px;">Sunny</div>
+                </div>
+              </div>
+              <button id="startBtn" class="btn-primary" type="button">MULAI TERBANG</button>
+              <div class="hint-kbd">
+                Tekan <span class="kbd">Space</span> / <span class="kbd">↑</span> atau <strong>Tap Layar</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pause Overlay -->
+          <div class="overlay" id="pauseOverlay">
+            <div class="overlay-card">
+              <div class="overlay-kicker">Game Dijeda</div>
+              <div class="overlay-title">PAUSED</div>
+              <p class="overlay-desc">Tarik napas dulu. Tekan tombol di bawah atau <span class="kbd">P</span> untuk lanjut terbang.</p>
+              <div style="height:14px;"></div>
+              <button id="resumeBtn" class="btn-primary" type="button">LANJUTKAN</button>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div class="overlay" id="gameOverOverlay">
+            <div class="overlay-card">
+              <div class="overlay-kicker" id="goKicker">Run Selesai</div>
+              <div class="overlay-title danger">GAME OVER</div>
+              <div class="score-grid">
+                <div class="score-cell">
+                  <div class="lbl">Score</div>
+                  <div id="goScore" class="val">0</div>
+                </div>
+                <div class="score-cell">
+                  <div class="lbl">Best</div>
+                  <div id="goBest" class="val gold">0</div>
+                </div>
+                <div class="score-cell">
+                  <div class="lbl">Bintang</div>
+                  <div id="goStars" class="val">0</div>
+                </div>
+                <div class="score-cell">
+                  <div class="lbl">Speed Max</div>
+                  <div id="goSpeed" class="val">1.0x</div>
+                </div>
+              </div>
+              <div class="medal-banner" id="goMedal">Belum dapat medali — capai skor 10!</div>
+              <button id="retryBtn" class="btn-primary" type="button">MAIN LAGI</button>
+              <div class="hint-kbd">
+                Tekan <span class="kbd">Space</span> / <span class="kbd">↑</span> atau <strong>Tap</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Live Telemetry & Achievements -->
+      <aside class="side-col">
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Live Telemetry</span>
+            <span id="tierBadge" class="tag">TIER 1</span>
+          </div>
+          <div id="dScore" class="big-score">0</div>
+          <div class="stat-row">
+            <span class="k">Best Score</span>
+            <span id="dBest" class="v gold">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">Bintang Diambil</span>
+            <span id="dStars" class="v">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">Kecepatan</span>
+            <span id="dSpeed" class="v emerald">1.00x</span>
+          </div>
+          <div class="stat-row">
+            <span class="k">Pipa Bergerak</span>
+            <span id="dMoving" class="v">Skor 12+</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Achievements</span>
+            <span id="achCount" class="tag">0/5</span>
+          </div>
+          <div class="ach-list" id="achList"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Mobile Bird Switcher -->
+    <div class="mobile-birds" id="mobileBirdList" aria-label="Pilih Burung"></div>
+  </div>
+
+  <!-- Guide Modal -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="guideTitle">Panduan Flappy Sky</div>
+        <button id="guideCloseBtn" class="modal-close" type="button" aria-label="Tutup panduan">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="guide-sec">
+        <h3>Kontrol</h3>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <strong>Kepak Sayap</strong>
+            Tap layar, klik kiri, atau tekan <span class="kbd">Space</span> / <span class="kbd">↑</span> / <span class="kbd">W</span>.
+          </div>
+          <div class="guide-item">
+            <strong>Shortcut Cepat</strong>
+            <span class="kbd">P</span> Pause, <span class="kbd">M</span> SFX, <span class="kbd">B</span> BGM, <span class="kbd">R</span> Reset.
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-sec">
+        <h3>Karakter Burung</h3>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <strong>Sunny (Balanced)</strong>
+            Fisika arcade klasik yang seimbang dan responsif.
+          </div>
+          <div class="guide-item">
+            <strong>Nimbus (Floaty)</strong>
+            Gravitasi lebih ringan — cocok untuk kontrol presisi di celah sempit.
+          </div>
+          <div class="guide-item" style="grid-column: 1 / -1;">
+            <strong>Blaze (Star Hunter)</strong>
+            Kepakan lebih lincah + bonus <strong>+3 poin</strong> (bukan +2) tiap mengambil Bintang Emas!
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-sec">
+        <h3>Power-Up &amp; Tantangan</h3>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <strong>Bintang Emas (★)</strong>
+            Bonus +2 poin (+3 untuk Blaze) dan efek kilau emas.
+          </div>
+          <div class="guide-item">
+            <strong>Bubble Shield</strong>
+            Menahan 1 kali tabrakan pipa secara otomatis + efek kebal sesaat.
+          </div>
+          <div class="guide-item">
+            <strong>Slow-Mo Feather</strong>
+            Memperlambat laju pipa 35% selama 4,5 detik untuk manuver aman.
+          </div>
+          <div class="guide-item">
+            <strong>Dynamic Sky &amp; Moving Pipes</strong>
+            Langit berubah tiap 10 poin (Pagi → Senja → Malam → Aurora). Di skor 12+, sebagian pipa mulai naik-turun!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Constants & Bird Definitions ----------
+      var LOGICAL_W = 360;
+      var LOGICAL_H = 640;
+      var GROUND_H = 84;
+      var PLAY_H = LOGICAL_H - GROUND_H;
+      var BIRD_X = 104;
+      var BIRD_HIT_R = 13.5;
+      var PIPE_W = 62;
+      var GAME_OVER_DELAY = 0.7;
+
+      var BIRDS = [
+        {
+          id: 'sunny',
+          name: 'Sunny',
+          shortPerk: 'Balanced',
+          perk: 'Kontrol seimbang & klasik',
+          gravity: 1160,
+          flap: -378,
+          starBonus: 2,
+          body: '#facc15',
+          belly: '#fef08a',
+          wing: '#f59e0b',
+          accent: '#ea580c'
+        },
+        {
+          id: 'nimbus',
+          name: 'Nimbus',
+          shortPerk: 'Floaty',
+          perk: 'Gravitasi ringan, mudah dikontrol',
+          gravity: 960,
+          flap: -338,
+          starBonus: 2,
+          body: '#38bdf8',
+          belly: '#e0f2fe',
+          wing: '#0284c7',
+          accent: '#f97316'
+        },
+        {
+          id: 'blaze',
+          name: 'Blaze',
+          shortPerk: 'Star +3',
+          perk: 'Kepak lincah + Bintang jadi +3 poin',
+          gravity: 1240,
+          flap: -398,
+          starBonus: 3,
+          body: '#fb7185',
+          belly: '#ffe4e6',
+          wing: '#e11d48',
+          accent: '#fbbf24'
+        }
+      ];
+
+      var SKY_THEMES = [
+        {
+          name: 'MORNING',
+          top: [56, 189, 248],
+          mid: [125, 211, 252],
+          bot: [254, 243, 199],
+          cloud: 'rgba(255,255,255,0.85)',
+          hillFar: '#2d7a64',
+          hillNear: '#1e5b49',
+          stars: 0,
+          celestial: 'sun'
+        },
+        {
+          name: 'SUNSET',
+          top: [49, 46, 129],
+          mid: [190, 75, 118],
+          bot: [251, 146, 60],
+          cloud: 'rgba(254,215,170,0.65)',
+          hillFar: '#4c2b4f',
+          hillNear: '#2d1c36',
+          stars: 0.35,
+          celestial: 'sunset'
+        },
+        {
+          name: 'NIGHT',
+          top: [11, 18, 40],
+          mid: [23, 37, 84],
+          bot: [30, 58, 138],
+          cloud: 'rgba(148,163,184,0.22)',
+          hillFar: '#162844',
+          hillNear: '#0f1c30',
+          stars: 1,
+          celestial: 'moon'
+        },
+        {
+          name: 'AURORA',
+          top: [7, 25, 36],
+          mid: [15, 76, 84],
+          bot: [45, 212, 191],
+          cloud: 'rgba(153,246,228,0.25)',
+          hillFar: '#114242',
+          hillNear: '#0a292b',
+          stars: 0.85,
+          celestial: 'aurora'
+        }
+      ];
+
+      var ACHIEVEMENTS = [
+        { id: 'first_flight', name: 'Pemanasan', req: 'Capai skor 1' },
+        { id: 'shield_save', name: 'Burung Kebal', req: 'Selamat oleh Shield' },
+        { id: 'star_hunter', name: 'Pemburu Bintang', req: 'Ambil 5 bintang (1 run)' },
+        { id: 'bang_jago', name: 'Bang Jago', req: 'Capai skor 25' },
+        { id: 'dewa_langit', name: 'Dewa Langit', req: 'Capai skor 50' }
+      ];
+
+      // ---------- Safe Storage ----------
+      function readStore(key, fallback) {
+        try {
+          var val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeStore(key, val) {
+        try {
+          localStorage.setItem(key, String(val));
+        } catch (e) {}
+      }
+
+      function readAch() {
+        try {
+          var raw = localStorage.getItem('flappySkyAch');
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveAch(obj) {
+        try {
+          localStorage.setItem('flappySkyAch', JSON.stringify(obj));
+        } catch (e) {}
+      }
+
+      // ---------- Web Audio Synth Engine ----------
+      var audioCtx = null;
+      var sfxOn = readStore('flappySkySfx', '1') === '1';
+      var bgmOn = readStore('flappySkyBgm', '1') === '1';
+      var bgmTimer = null;
+      var bgmStep = 0;
+      var BGM_NOTES = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 392.0, 440.0, 523.25, 440.0, 392.0];
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+      }
+
+      function playTone(freq, freqEnd, duration, type, vol, delay) {
+        if (!sfxOn) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        var t = audioCtx.currentTime + (delay || 0);
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        if (freqEnd && freqEnd !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol || 0.14, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+      }
+
+      var SFX = {
+        flap: function () {
+          playTone(300, 560, 0.11, 'triangle', 0.13);
+        },
+        score: function () {
+          playTone(660, 660, 0.09, 'sine', 0.12, 0);
+          playTone(990, 990, 0.14, 'sine', 0.12, 0.07);
+        },
+        star: function () {
+          playTone(784, 784, 0.08, 'triangle', 0.14, 0);
+          playTone(1046.5, 1046.5, 0.09, 'triangle', 0.14, 0.06);
+          playTone(1318.5, 1318.5, 0.16, 'sine', 0.13, 0.12);
+        },
+        shield: function () {
+          playTone(440, 880, 0.2, 'sine', 0.14, 0);
+          playTone(660, 1100, 0.2, 'triangle', 0.1, 0.08);
+        },
+        shieldBreak: function () {
+          playTone(520, 140, 0.24, 'sawtooth', 0.14, 0);
+          playTone(880, 260, 0.18, 'triangle', 0.1, 0.04);
+        },
+        slowmo: function () {
+          playTone(680, 320, 0.28, 'sine', 0.13, 0);
+        },
+        hit: function () {
+          playTone(180, 52, 0.28, 'sawtooth', 0.18, 0);
+          playTone(110, 40, 0.32, 'square', 0.1, 0.03);
+        },
+        ach: function () {
+          playTone(523.25, 523.25, 0.09, 'triangle', 0.12, 0);
+          playTone(659.25, 659.25, 0.09, 'triangle', 0.12, 0.08);
+          playTone(783.99, 783.99, 0.12, 'triangle', 0.12, 0.16);
+          playTone(1046.5, 1046.5, 0.24, 'sine', 0.14, 0.24);
+        }
+      };
+
+      function startBgmLoop() {
+        if (!bgmOn || bgmTimer) return;
+        ensureAudio();
+        bgmTimer = setInterval(function () {
+          if (!bgmOn || state !== 'playing' || !audioCtx || audioCtx.state !== 'running') return;
+          var freq = BGM_NOTES[bgmStep % BGM_NOTES.length];
+          bgmStep++;
+          var t = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.032, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.3);
+        }, 320);
+      }
+
+      function stopBgmLoop() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      // ---------- DOM Elements ----------
+      var canvas = document.getElementById('gameCanvas');
+      var ctx = canvas.getContext('2d');
+      var gameFrame = document.getElementById('gameFrame');
+      var toastLayer = document.getElementById('toastLayer');
+
+      var startOverlay = document.getElementById('startOverlay');
+      var pauseOverlay = document.getElementById('pauseOverlay');
+      var gameOverOverlay = document.getElementById('gameOverOverlay');
+      var guideModal = document.getElementById('guideModal');
+
+      var startBtn = document.getElementById('startBtn');
+      var resumeBtn = document.getElementById('resumeBtn');
+      var retryBtn = document.getElementById('retryBtn');
+      var pauseBtn = document.getElementById('pauseBtn');
+      var pauseLabel = document.getElementById('pauseLabel');
+      var pauseIcon = document.getElementById('pauseIcon');
+      var bgmBtn = document.getElementById('bgmBtn');
+      var bgmLabel = document.getElementById('bgmLabel');
+      var sfxBtn = document.getElementById('sfxBtn');
+      var sfxLabel = document.getElementById('sfxLabel');
+      var sfxIcon = document.getElementById('sfxIcon');
+      var resetBtn = document.getElementById('resetBtn');
+      var guideBtn = document.getElementById('guideBtn');
+      var guideCloseBtn = document.getElementById('guideCloseBtn');
+
+      var dScore = document.getElementById('dScore');
+      var dBest = document.getElementById('dBest');
+      var dStars = document.getElementById('dStars');
+      var dSpeed = document.getElementById('dSpeed');
+      var dMoving = document.getElementById('dMoving');
+      var tierBadge = document.getElementById('tierBadge');
+      var skyBadge = document.getElementById('skyBadge');
+      var buffBox = document.getElementById('buffBox');
+      var achList = document.getElementById('achList');
+      var achCount = document.getElementById('achCount');
+
+      var mScore = document.getElementById('mScore');
+      var mBest = document.getElementById('mBest');
+      var mSpeed = document.getElementById('mSpeed');
+      var mBuff = document.getElementById('mBuff');
+
+      var startBest = document.getElementById('startBest');
+      var startBirdName = document.getElementById('startBirdName');
+      var goKicker = document.getElementById('goKicker');
+      var goScore = document.getElementById('goScore');
+      var goBest = document.getElementById('goBest');
+      var goStars = document.getElementById('goStars');
+      var goSpeed = document.getElementById('goSpeed');
+      var goMedal = document.getElementById('goMedal');
+
+      var desktopBirdList = document.getElementById('desktopBirdList');
+      var mobileBirdList = document.getElementById('mobileBirdList');
+
+      // ---------- Game State ----------
+      var selectedBirdId = readStore('flappySkyBird', 'sunny');
+      if (!BIRDS.some(function (b) { return b.id === selectedBirdId; })) selectedBirdId = 'sunny';
+
+      var bestScore = parseInt(readStore('flappySkyBest', '0'), 10) || 0;
+      var unlockedAch = readAch();
+
+      var state = 'start'; // start | playing | paused | gameover
+      var score = 0;
+      var starsCollected = 0;
+      var maxSpeedMult = 1.0;
+      var pipesSpawned = 0;
+      var runNewBest = false;
+
+      var birdY = PLAY_H * 0.45;
+      var birdVy = 0;
+      var birdAngle = 0;
+      var wingPhase = 0;
+      var squashT = 0;
+      var invulnT = 0;
+
+      var hasShield = false;
+      var slowmoT = 0;
+      var SLOWMO_MAX = 4.5;
+
+      var pipes = [];
+      var pickups = [];
+      var particles = [];
+      var popups = [];
+
+      var groundOffset = 0;
+      var hillFarOffset = 0;
+      var hillNearOffset = 0;
+      var clouds = [];
+      var starsBg = [];
+
+      var shakeT = 0;
+      var flashT = 0;
+      var gameOverT = 0;
+      var idleT = 0;
+      var skyBlend = 0;
+      var lastTime = null;
+      var rafId = null;
+
+      function currentBird() {
+        for (var i = 0; i < BIRDS.length; i++) {
+          if (BIRDS[i].id === selectedBirdId) return BIRDS[i];
+        }
+        return BIRDS[0];
+      }
+
+      // Initialize ambient clouds & stars
+      function initScenery() {
+        clouds = [];
+        for (var i = 0; i < 6; i++) {
+          clouds.push({
+            x: Math.random() * (LOGICAL_W + 80) - 40,
+            y: 44 + Math.random() * 190,
+            scale: 0.65 + Math.random() * 0.7,
+            speed: 10 + Math.random() * 16
+          });
+        }
+        starsBg = [];
+        for (var j = 0; j < 42; j++) {
+          starsBg.push({
+            x: Math.random() * LOGICAL_W,
+            y: Math.random() * (PLAY_H * 0.68),
+            r: 0.7 + Math.random() * 1.5,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      // ---------- High-DPI Canvas Resize ----------
+      function resizeCanvas() {
+        var rect = gameFrame.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = Math.max(240, Math.round(rect.width));
+        var h = Math.max(420, Math.round(rect.height));
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(canvas.width / LOGICAL_W, 0, 0, canvas.height / LOGICAL_H, 0, 0);
+      }
+
+      // ---------- UI Builders & Sync ----------
+      function renderBirdSelectors() {
+        desktopBirdList.innerHTML = '';
+        mobileBirdList.innerHTML = '';
+
+        BIRDS.forEach(function (b) {
+          var isSel = b.id === selectedBirdId;
+
+          // Desktop button
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bird-btn' + (isSel ? ' selected' : '');
+          btn.innerHTML =
+            '<div class="bird-dot" style="background:' + b.body + ';color:#111;">' + b.name.charAt(0) + '</div>' +
+            '<div class="bird-info">' +
+              '<div class="bird-name">' + b.name + '</div>' +
+              '<div class="bird-perk">' + b.perk + '</div>' +
+            '</div>';
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectBird(b.id);
+          });
+          desktopBirdList.appendChild(btn);
+
+          // Mobile button
+          var mbtn = document.createElement('button');
+          mbtn.type = 'button';
+          mbtn.className = 'm-bird-btn' + (isSel ? ' selected' : '');
+          mbtn.innerHTML =
+            '<span class="n" style="color:' + b.body + '">' + b.name + '</span>' +
+            '<span class="p">' + b.shortPerk + '</span>';
+          mbtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectBird(b.id);
+          });
+          mobileBirdList.appendChild(mbtn);
+        });
+
+        startBirdName.textContent = currentBird().name;
+      }
+
+      function selectBird(id) {
+        selectedBirdId = id;
+        writeStore('flappySkyBird', id);
+        renderBirdSelectors();
+        if (state === 'start') {
+          spawnParticles(BIRD_X, birdY, currentBird().body, 10);
+        }
+      }
+
+      function renderAchievements() {
+        achList.innerHTML = '';
+        var count = 0;
+        ACHIEVEMENTS.forEach(function (a) {
+          var done = !!unlockedAch[a.id];
+          if (done) count++;
+          var el = document.createElement('div');
+          el.className = 'ach-item' + (done ? ' unlocked' : '');
+          el.innerHTML =
+            '<div>' +
+              '<div class="ach-name">' + a.name + '</div>' +
+              '<div class="ach-req">' + a.req + '</div>' +
+            '</div>' +
+            '<div class="ach-badge">' + (done ? 'DONE' : 'LOCK') + '</div>';
+          achList.appendChild(el);
+        });
+        achCount.textContent = count + '/' + ACHIEVEMENTS.length;
+      }
+
+      function unlockAchievement(id) {
+        if (unlockedAch[id]) return;
+        unlockedAch[id] = true;
+        saveAch(unlockedAch);
+        renderAchievements();
+        SFX.ach();
+        var item = ACHIEVEMENTS.find(function (a) { return a.id === id; });
+        if (item) showToast('Achievement: ' + item.name);
+      }
+
+      function showToast(text) {
+        var t = document.createElement('div');
+        t.className = 'toast';
+        t.innerHTML =
+          '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#f8c948" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+            '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>' +
+          '</svg>' +
+          '<span>' + text + '</span>';
+        toastLayer.appendChild(t);
+        setTimeout(function () {
+          if (t.parentNode) t.parentNode.removeChild(t);
+        }, 2700);
+      }
+
+      function syncAudioButtons() {
+        bgmBtn.classList.toggle('active', bgmOn);
+        bgmBtn.classList.toggle('muted', !bgmOn);
+        bgmLabel.textContent = bgmOn ? 'BGM On' : 'BGM Off';
+
+        sfxBtn.classList.toggle('active', sfxOn);
+        sfxBtn.classList.toggle('muted', !sfxOn);
+        sfxLabel.textContent = sfxOn ? 'SFX On' : 'SFX Off';
+        sfxIcon.innerHTML = sfxOn
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+      }
+
+      function syncPauseButton() {
+        var isPaused = state === 'paused';
+        pauseBtn.classList.toggle('active', isPaused);
+        pauseLabel.textContent = isPaused ? 'Resume' : 'Pause';
+        pauseIcon.innerHTML = isPaused
+          ? '<polygon points="6 4 20 12 6 20 6 4"></polygon>'
+          : '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
+      }
+
+      function getBaseSpeed() {
+        // Smooth escalation: 138 px/s -> 238 px/s
+        return Math.min(238, 138 + score * 2.1);
+      }
+
+      function getCurrentSpeed() {
+        var base = getBaseSpeed();
+        return slowmoT > 0 ? base * 0.65 : base;
+      }
+
+      function getSpeedMult() {
+        return getBaseSpeed() / 138;
+      }
+
+      function syncHud() {
+        var mult = getSpeedMult();
+        if (mult > maxSpeedMult) maxSpeedMult = mult;
+        var tier = Math.min(5, 1 + Math.floor(score / 10));
+        var skyIdx = Math.floor(score / 10) % SKY_THEMES.length;
+
+        dScore.textContent = String(score);
+        dBest.textContent = String(bestScore);
+        dStars.textContent = String(starsCollected);
+        dSpeed.textContent = mult.toFixed(2) + 'x';
+        dMoving.textContent = score >= 12 ? 'AKTIF' : 'Skor 12+';
+        dMoving.style.color = score >= 12 ? '#fb7185' : '#8ea69a';
+        tierBadge.textContent = 'TIER ' + tier;
+        skyBadge.textContent = SKY_THEMES[skyIdx].name;
+
+        mScore.textContent = String(score);
+        mBest.textContent = String(bestScore);
+        mSpeed.textContent = mult.toFixed(1) + 'x';
+        startBest.textContent = String(bestScore);
+
+        // Buff box
+        var buffs = [];
+        if (hasShield) {
+          buffs.push(
+            '<div>' +
+              '<div class="buff-row"><span style="color:#38bdf8;">Bubble Shield</span><span style="color:#38bdf8;">READY</span></div>' +
+              '<div class="buff-bar-wrap"><div class="buff-bar" style="width:100%;background:#38bdf8;"></div></div>' +
+            '</div>'
+          );
+        }
+        if (slowmoT > 0) {
+          var pct = Math.max(0, Math.min(100, (slowmoT / SLOWMO_MAX) * 100));
+          buffs.push(
+            '<div>' +
+              '<div class="buff-row"><span style="color:#34d399;">Slow-Mo Feather</span><span style="color:#34d399;">' + slowmoT.toFixed(1) + 's</span></div>' +
+              '<div class="buff-bar-wrap"><div class="buff-bar" style="width:' + pct + '%;background:#34d399;"></div></div>' +
+            '</div>'
+          );
+        }
+
+        if (buffs.length === 0) {
+          buffBox.innerHTML = '<div class="buff-empty">Belum ada buff aktif.<br>Ambil Shield atau Feather di celah pipa!</div>';
+          mBuff.textContent = '—';
+          mBuff.style.color = '#8ea69a';
+        } else {
+          buffBox.innerHTML = buffs.join('');
+          mBuff.textContent = hasShield && slowmoT > 0 ? 'SHD+SLW' : (hasShield ? 'SHIELD' : 'SLOW');
+          mBuff.style.color = hasShield ? '#38bdf8' : '#34d399';
+        }
+      }
+
+      // ---------- Particles & Popups ----------
+      function spawnParticles(x, y, color, count) {
+        for (var i = 0; i < count; i++) {
+          var ang = Math.random() * Math.PI * 2;
+          var spd = 45 + Math.random() * 145;
+          particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 20,
+            r: 2 + Math.random() * 3.5,
+            color: color,
+            life: 0.35 + Math.random() * 0.35,
+            maxLife: 0.7
+          });
+        }
+      }
+
+      function spawnPopup(x, y, text, color) {
+        popups.push({
+          x: x,
+          y: y,
+          text: text,
+          color: color || '#ffffff',
+          life: 0.85,
+          maxLife: 0.85
+        });
+      }
+
+      // ---------- Pipe & Pickup Spawning ----------
+      function spawnPipe(startX) {
+        pipesSpawned++;
+        var gap = Math.max(118, 154 - score * 0.85);
+        var minTop = 58;
+        var maxTop = PLAY_H - gap - 58;
+        var topH;
+
+        if (pipes.length > 0) {
+          var prev = pipes[pipes.length - 1];
+          var delta = (Math.random() * 2 - 1) * 135;
+          topH = Math.max(minTop, Math.min(maxTop, prev.baseTop + delta));
+        } else {
+          topH = minTop + Math.random() * (maxTop - minTop);
+        }
+
+        // Moving pipes unlock at score 12+
+        var moving = false;
+        var amp = 0;
+        var freq = 0;
+        if (score >= 12) {
+          var chance = Math.min(0.65, 0.28 + (score - 12) * 0.015);
+          if (Math.random() < chance) {
+            moving = true;
+            amp = Math.min(38, 22 + (score - 12) * 0.5);
+            freq = 1.45 + Math.random() * 0.65;
+            topH = Math.max(minTop + amp, Math.min(maxTop - amp, topH));
+          }
+        }
+
+        var pipeObj = {
+          x: startX,
+          topH: topH,
+          baseTop: topH,
+          gap: gap,
+          scored: false,
+          moving: moving,
+          amp: amp,
+          freq: freq,
+          phase: Math.random() * Math.PI * 2
+        };
+        pipes.push(pipeObj);
+
+        // Spawn collectible inside pipe gap
+        var centerX = startX + PIPE_W / 2;
+        var centerY = topH + gap / 2;
+
+        if (!hasShield && pipesSpawned >= 6 && pipesSpawned % 8 === 0) {
+          pickups.push({ x: centerX, y: centerY, type: 'shield', r: 13, phase: 0, collected: false });
+        } else if (slowmoT <= 0 && pipesSpawned >= 10 && pipesSpawned % 11 === 0) {
+          pickups.push({ x: centerX, y: centerY, type: 'slowmo', r: 13, phase: 0, collected: false });
+        } else if (Math.random() < 0.42) {
+          var offsetY = (Math.random() * 2 - 1) * (gap * 0.2);
+          pickups.push({ x: centerX, y: centerY + offsetY, type: 'star', r: 11, phase: Math.random() * 6, collected: false });
+        }
+      }
+
+      // ---------- Game Flow Controls ----------
+      function resetRun(goToStart) {
+        score = 0;
+        starsCollected = 0;
+        maxSpeedMult = 1.0;
+        pipesSpawned = 0;
+        runNewBest = false;
+
+        birdY = PLAY_H * 0.44;
+        birdVy = 0;
+        birdAngle = 0;
+        wingPhase = 0;
+        squashT = 0;
+        invulnT = 0;
+        hasShield = false;
+        slowmoT = 0;
+        shakeT = 0;
+        flashT = 0;
+        gameOverT = 0;
+
+        pipes = [];
+        pickups = [];
+        particles = [];
+        popups = [];
+
+        startOverlay.classList.remove('show');
+        pauseOverlay.classList.remove('show');
+        gameOverOverlay.classList.remove('show');
+
+        if (goToStart) {
+          state = 'start';
+          startOverlay.classList.add('show');
+        } else {
+          state = 'playing';
+          spawnPipe(LOGICAL_W + 90);
+          flap();
+          startBgmLoop();
+        }
+
+        syncPauseButton();
+        syncHud();
+      }
+
+      function flap() {
+        var b = currentBird();
+        birdVy = b.flap;
+        squashT = 0.14;
+        wingPhase = Math.PI;
+        SFX.flap();
+        spawnParticles(BIRD_X - 10, birdY + 6, b.belly, 5);
+      }
+
+      function addScore(pts, label, color) {
+        score += pts;
+        if (score > bestScore) {
+          bestScore = score;
+          writeStore('flappySkyBest', bestScore);
+          if (!runNewBest && score > 1) {
+            runNewBest = true;
+            showToast('Rekor Baru: ' + bestScore + '!');
+          }
+        }
+        if (score >= 1) unlockAchievement('first_flight');
+        if (score >= 25) unlockAchievement('bang_jago');
+        if (score >= 50) unlockAchievement('dewa_langit');
+
+        if (label) {
+          spawnPopup(BIRD_X + 12, birdY - 22, label, color || '#f8c948');
+        }
+        syncHud();
+      }
+
+      function triggerShieldSave() {
+        hasShield = false;
+        invulnT = 1.45;
+        birdVy = -260;
+        shakeT = 0.22;
+        SFX.shieldBreak();
+        spawnParticles(BIRD_X, birdY, '#38bdf8', 22);
+        spawnPopup(BIRD_X, birdY - 28, 'SHIELD SAVED!', '#38bdf8');
+        unlockAchievement('shield_save');
+        syncHud();
+      }
+
+      function triggerGameOver() {
+        if (state === 'gameover') return;
+        state = 'gameover';
+        gameOverT = 0;
+        shakeT = 0.34;
+        flashT = 0.22;
+        SFX.hit();
+        spawnParticles(BIRD_X, birdY, currentBird().body, 22);
+        spawnParticles(BIRD_X, birdY, '#ffffff', 10);
+
+        goScore.textContent = String(score);
+        goBest.textContent = String(bestScore);
+        goStars.textContent = String(starsCollected);
+        goSpeed.textContent = maxSpeedMult.toFixed(2) + 'x';
+        goKicker.textContent = runNewBest ? 'REKOR BARU TERCAPAI!' : 'Run Selesai';
+
+        if (score >= 100) {
+          goMedal.textContent = 'Medali PLATINUM — Legenda Langit!';
+        } else if (score >= 50) {
+          goMedal.textContent = 'Medali GOLD — Dewa Langit!';
+        } else if (score >= 25) {
+          goMedal.textContent = 'Medali SILVER — Bang Jago!';
+        } else if (score >= 10) {
+          goMedal.textContent = 'Medali BRONZE — Mantap!';
+        } else {
+          goMedal.textContent = 'Capai skor 10 untuk Medali Bronze!';
+        }
+
+        retryBtn.disabled = true;
+        gameOverOverlay.classList.add('show');
+        syncPauseButton();
+        syncHud();
+      }
+
+      function togglePause() {
+        if (state === 'playing') {
+          state = 'paused';
+          pauseOverlay.classList.add('show');
+          syncPauseButton();
+        } else if (state === 'paused') {
+          state = 'playing';
+          pauseOverlay.classList.remove('show');
+          lastTime = null;
+          syncPauseButton();
+        }
+      }
+
+      function openGuide() {
+        if (state === 'playing') {
+          state = 'paused';
+          pauseOverlay.classList.add('show');
+          syncPauseButton();
+        }
+        guideModal.classList.add('open');
+      }
+
+      function closeGuide() {
+        guideModal.classList.remove('open');
+      }
+
+      function handlePlayAction() {
+        if (guideModal.classList.contains('open')) return;
+        ensureAudio();
+        if (state === 'start') {
+          resetRun(false);
+        } else if (state === 'playing') {
+          flap();
+        } else if (state === 'paused') {
+          togglePause();
+        } else if (state === 'gameover' && gameOverT >= GAME_OVER_DELAY) {
+          resetRun(false);
+        }
+      }
+
+      // ---------- Physics & Update ----------
+      function update(dt) {
+        idleT += dt;
+        var targetSky = Math.floor(score / 10) % SKY_THEMES.length;
+        // Smooth circular sky blend
+        var diff = targetSky - skyBlend;
+        if (diff > 2) diff -= 4;
+        if (diff < -2) diff += 4;
+        skyBlend = (skyBlend + diff * Math.min(1, dt * 1.6) + 4) % 4;
+
+        // Ambient clouds always drift lightly
+        var cloudMult = state === 'playing' ? 1 : 0.35;
+        for (var c = 0; c < clouds.length; c++) {
+          clouds[c].x -= clouds[c].speed * cloudMult * dt;
+          if (clouds[c].x < -90) {
+            clouds[c].x = LOGICAL_W + 70;
+            clouds[c].y = 42 + Math.random() * 185;
+          }
+        }
+
+        if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
+        if (flashT > 0) flashT = Math.max(0, flashT - dt);
+
+        // Update particles
+        for (var p = particles.length - 1; p >= 0; p--) {
+          var pt = particles[p];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 320 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(p, 1);
+        }
+
+        // Update popups
+        for (var u = popups.length - 1; u >= 0; u--) {
+          var pp = popups[u];
+          pp.y -= 42 * dt;
+          pp.life -= dt;
+          if (pp.life <= 0) popups.splice(u, 1);
+        }
+
+        if (state === 'start') {
+          birdY = PLAY_H * 0.44 + Math.sin(idleT * 3.4) * 9;
+          wingPhase += dt * 9;
+          groundOffset = (groundOffset + 46 * dt) % 48;
+          return;
+        }
+
+        if (state === 'paused') return;
+
+        if (state === 'gameover') {
+          gameOverT += dt;
+          if (gameOverT >= GAME_OVER_DELAY && retryBtn.disabled) {
+            retryBtn.disabled = false;
+          }
+          if (birdY + BIRD_HIT_R < PLAY_H) {
+            birdVy = Math.min(560, birdVy + 1350 * dt);
+            birdY = Math.min(PLAY_H - BIRD_HIT_R, birdY + birdVy * dt);
+            birdAngle = Math.min(1.45, birdAngle + dt * 5.2);
+          }
+          return;
+        }
+
+        // Playing state
+        var bird = currentBird();
+        var spd = getCurrentSpeed();
+
+        if (slowmoT > 0) {
+          slowmoT = Math.max(0, slowmoT - dt);
+          syncHud();
+        }
+        if (invulnT > 0) invulnT = Math.max(0, invulnT - dt);
+        if (squashT > 0) squashT = Math.max(0, squashT - dt);
+
+        // Bird physics
+        birdVy = Math.min(520, birdVy + bird.gravity * dt);
+        birdY += birdVy * dt;
+        wingPhase += dt * (birdVy < 0 ? 22 : 10);
+
+        // Smooth tilt mapped to vertical velocity
+        var targetAngle = Math.max(-0.48, Math.min(1.32, birdVy / 380));
+        birdAngle += (targetAngle - birdAngle) * Math.min(1, dt * 12);
+
+        // Ceiling & ground bounds
+        if (birdY - BIRD_HIT_R < 4) {
+          birdY = 4 + BIRD_HIT_R;
+          if (birdVy < 0) birdVy = 0;
+        }
+        if (birdY + BIRD_HIT_R >= PLAY_H) {
+          birdY = PLAY_H - BIRD_HIT_R;
+          triggerGameOver();
+          return;
+        }
+
+        // Parallax scrolling
+        groundOffset = (groundOffset + spd * dt) % 48;
+        hillFarOffset = (hillFarOffset + spd * 0.16 * dt) % LOGICAL_W;
+        hillNearOffset = (hillNearOffset + spd * 0.34 * dt) % LOGICAL_W;
+
+        // Spawn next pipe when spacing reached
+        var spacing = Math.max(205, 232 - score * 0.45);
+        if (pipes.length === 0 || LOGICAL_W - pipes[pipes.length - 1].x >= spacing) {
+          spawnPipe(LOGICAL_W + 24);
+        }
+
+        // Update pipes & check collisions
+        for (var i = pipes.length - 1; i >= 0; i--) {
+          var pipe = pipes[i];
+          pipe.x -= spd * dt;
+
+          if (pipe.moving) {
+            pipe.phase += pipe.freq * dt;
+            pipe.topH = pipe.baseTop + Math.sin(pipe.phase) * pipe.amp;
+          }
+
+          // Scoring
+          if (!pipe.scored && pipe.x + PIPE_W < BIRD_X) {
+            pipe.scored = true;
+            SFX.score();
+            addScore(1, '+1', '#ffffff');
+          }
+
+          // Circle vs AABB collision (forgiving!)
+          if (invulnT <= 0) {
+            var hitTop = circleRectHit(BIRD_X, birdY, BIRD_HIT_R, pipe.x, 0, PIPE_W, pipe.topH);
+            var botY = pipe.topH + pipe.gap;
+            var hitBot = circleRectHit(BIRD_X, birdY, BIRD_HIT_R, pipe.x, botY, PIPE_W, PLAY_H - botY);
+            if (hitTop || hitBot) {
+              if (hasShield) {
+                triggerShieldSave();
+              } else {
+                triggerGameOver();
+                return;
+              }
+            }
+          }
+
+          if (pipe.x + PIPE_W < -20) {
+            pipes.splice(i, 1);
+          }
+        }
+
+        // Update pickups
+        for (var k = pickups.length - 1; k >= 0; k--) {
+          var pk = pickups[k];
+          pk.x -= spd * dt;
+          pk.phase += dt * 4.5;
+          var drawY = pk.y + Math.sin(pk.phase) * 5;
+
+          var dx = pk.x - BIRD_X;
+          var dy = drawY - birdY;
+          var grabR = pk.r + BIRD_HIT_R + 4;
+          if (!pk.collected && dx * dx + dy * dy <= grabR * grabR) {
+            pk.collected = true;
+            if (pk.type === 'star') {
+              starsCollected++;
+              SFX.star();
+              spawnParticles(pk.x, drawY, '#facc15', 14);
+              addScore(bird.starBonus, '+' + bird.starBonus + ' ★', '#facc15');
+              if (starsCollected >= 5) unlockAchievement('star_hunter');
+            } else if (pk.type === 'shield') {
+              hasShield = true;
+              SFX.shield();
+              spawnParticles(pk.x, drawY, '#38bdf8', 16);
+              spawnPopup(pk.x, drawY - 12, 'SHIELD!', '#38bdf8');
+              syncHud();
+            } else if (pk.type === 'slowmo') {
+              slowmoT = SLOWMO_MAX;
+              SFX.slowmo();
+              spawnParticles(pk.x, drawY, '#34d399', 16);
+              spawnPopup(pk.x, drawY - 12, 'SLOW-MO!', '#34d399');
+              syncHud();
+            }
+            pickups.splice(k, 1);
+            continue;
+          }
+
+          if (pk.x < -30) {
+            pickups.splice(k, 1);
+          }
+        }
+      }
+
+      function circleRectHit(cx, cy, cr, rx, ry, rw, rh) {
+        var closestX = Math.max(rx, Math.min(cx, rx + rw));
+        var closestY = Math.max(ry, Math.min(cy, ry + rh));
+        var dx = cx - closestX;
+        var dy = cy - closestY;
+        return dx * dx + dy * dy < cr * cr;
+      }
+
+      // ---------- Rendering ----------
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function lerpColor(c1, c2, t) {
+        return 'rgb(' +
+          Math.round(lerp(c1[0], c2[0], t)) + ',' +
+          Math.round(lerp(c1[1], c2[1], t)) + ',' +
+          Math.round(lerp(c1[2], c2[2], t)) + ')';
+      }
+
+      function drawSky() {
+        var idxA = Math.floor(skyBlend) % SKY_THEMES.length;
+        var idxB = (idxA + 1) % SKY_THEMES.length;
+        var frac = skyBlend - Math.floor(skyBlend);
+        var thA = SKY_THEMES[idxA];
+        var thB = SKY_THEMES[idxB];
+
+        var grad = ctx.createLinearGradient(0, 0, 0, PLAY_H);
+        grad.addColorStop(0, lerpColor(thA.top, thB.top, frac));
+        grad.addColorStop(0.55, lerpColor(thA.mid, thB.mid, frac));
+        grad.addColorStop(1, lerpColor(thA.bot, thB.bot, frac));
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, LOGICAL_W, PLAY_H);
+
+        // Twinkling stars in sunset/night/aurora
+        var starAlpha = lerp(thA.stars, thB.stars, frac);
+        if (starAlpha > 0.05) {
+          for (var i = 0; i < starsBg.length; i++) {
+            var s = starsBg[i];
+            var twinkle = 0.55 + 0.45 * Math.sin(idleT * 2.5 + s.phase);
+            ctx.fillStyle = 'rgba(255,255,255,' + (starAlpha * twinkle).toFixed(2) + ')';
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Sun / Moon glow
+        ctx.save();
+        var cx = LOGICAL_W * 0.78;
+        var cy = 96;
+        if (idxA === 0 && frac < 0.5) {
+          var sunG = ctx.createRadialGradient(cx, cy, 8, cx, cy, 52);
+          sunG.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
+          sunG.addColorStop(0.45, 'rgba(253, 224, 71, 0.45)');
+          sunG.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = sunG;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (idxA === 2) {
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = lerpColor(thA.top, thB.top, frac);
+          ctx.beginPath();
+          ctx.arc(cx + 8, cy - 4, 17, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (idxA === 3) {
+          // Aurora ribbon
+          var aurG = ctx.createLinearGradient(0, 40, LOGICAL_W, 170);
+          aurG.addColorStop(0, 'rgba(52, 211, 153, 0)');
+          aurG.addColorStop(0.5, 'rgba(52, 211, 153, 0.25)');
+          aurG.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = aurG;
+          ctx.beginPath();
+          ctx.moveTo(0, 120 + Math.sin(idleT) * 12);
+          ctx.quadraticCurveTo(LOGICAL_W * 0.5, 40 + Math.cos(idleT * 1.2) * 18, LOGICAL_W, 110);
+          ctx.lineTo(LOGICAL_W, 170);
+          ctx.quadraticCurveTo(LOGICAL_W * 0.5, 110, 0, 180);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Drifting clouds
+        ctx.fillStyle = thA.cloud;
+        for (var c = 0; c < clouds.length; c++) {
+          var cl = clouds[c];
+          ctx.save();
+          ctx.translate(cl.x, cl.y);
+          ctx.scale(cl.scale, cl.scale);
+          ctx.beginPath();
+          ctx.arc(0, 0, 18, 0, Math.PI * 2);
+          ctx.arc(18, -6, 22, 0, Math.PI * 2);
+          ctx.arc(38, 0, 17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Parallax hills
+        drawHills(hillFarOffset, PLAY_H - 68, 34, thA.hillFar, 0.55);
+        drawHills(hillNearOffset, PLAY_H - 36, 24, thA.hillNear, 0.85);
+      }
+
+      function drawHills(offset, baseY, amp, color, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        for (var rep = -1; rep <= 1; rep++) {
+          var sx = rep * LOGICAL_W - offset;
+          ctx.beginPath();
+          ctx.moveTo(sx, PLAY_H);
+          ctx.lineTo(sx, baseY);
+          ctx.quadraticCurveTo(sx + LOGICAL_W * 0.25, baseY - amp, sx + LOGICAL_W * 0.5, baseY);
+          ctx.quadraticCurveTo(sx + LOGICAL_W * 0.75, baseY + amp * 0.6, sx + LOGICAL_W, baseY);
+          ctx.lineTo(sx + LOGICAL_W, PLAY_H);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawPipeColumn(x, y, w, h, isTop, isMoving) {
+        if (h <= 0) return;
+        var capH = 22;
+        var capOver = 4;
+
+        // Pipe body gradient
+        var grad = ctx.createLinearGradient(x, 0, x + w, 0);
+        if (isMoving) {
+          grad.addColorStop(0, '#0f766e');
+          grad.addColorStop(0.25, '#2dd4bf');
+          grad.addColorStop(0.55, '#14b8a6');
+          grad.addColorStop(1, '#115e59');
+        } else {
+          grad.addColorStop(0, '#15803d');
+          grad.addColorStop(0.25, '#4ade80');
+          grad.addColorStop(0.55, '#22c55e');
+          grad.addColorStop(1, '#14532d');
+        }
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, w, h);
+
+        // Specular highlight stripe
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(x + 8, y, 7, h);
+
+        // Outline
+        ctx.strokeStyle = 'rgba(6, 24, 18, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, w, h);
+
+        // Cap
+        var capY = isTop ? y + h - capH : y;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(x - capOver, capY, w + capOver * 2, capH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cap inner highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.26)';
+        ctx.fillRect(x - capOver + 8, capY + 3, 7, capH - 6);
+      }
+
+      function drawPickups() {
+        for (var i = 0; i < pickups.length; i++) {
+          var pk = pickups[i];
+          var py = pk.y + Math.sin(pk.phase) * 5;
+          ctx.save();
+          ctx.translate(pk.x, py);
+
+          if (pk.type === 'star') {
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = '#fde047';
+            ctx.strokeStyle = '#ca8a04';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            for (var s = 0; s < 5; s++) {
+              var a = (s * 4 * Math.PI) / 5 - Math.PI / 2;
+              var r = 11;
+              var px = Math.cos(a) * r;
+              var py2 = Math.sin(a) * r;
+              if (s === 0) ctx.moveTo(px, py2);
+              else ctx.lineTo(px, py2);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (pk.type === 'shield') {
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+            ctx.strokeStyle = '#7dd3fc';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(0, 0, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            // Inner shield emblem
+            ctx.fillStyle = '#e0f2fe';
+            ctx.beginPath();
+            ctx.moveTo(0, -6);
+            ctx.lineTo(6, -3);
+            ctx.lineTo(5, 3);
+            ctx.lineTo(0, 7);
+            ctx.lineTo(-5, 3);
+            ctx.lineTo(-6, -3);
+            ctx.closePath();
+            ctx.fill();
+          } else if (pk.type === 'slowmo') {
+            ctx.shadowColor = '#34d399';
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.24)';
+            ctx.strokeStyle = '#6ee7b7';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            // Clock / feather mark
+            ctx.strokeStyle = '#ecfdf5';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -6);
+            ctx.lineTo(0, 1);
+            ctx.lineTo(5, 4);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawGround() {
+        // Soil base
+        var soilGrad = ctx.createLinearGradient(0, PLAY_H, 0, LOGICAL_H);
+        soilGrad.addColorStop(0, '#c9a66b');
+        soilGrad.addColorStop(1, '#8c6b3f');
+        ctx.fillStyle = soilGrad;
+        ctx.fillRect(0, PLAY_H, LOGICAL_W, GROUND_H);
+
+        // Grass top band
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(0, PLAY_H, LOGICAL_W, 18);
+
+        // Scrolling diagonal grass chevrons
+        ctx.fillStyle = '#16a34a';
+        for (var x = -48; x < LOGICAL_W + 48; x += 24) {
+          var gx = x - (groundOffset % 24);
+          ctx.beginPath();
+          ctx.moveTo(gx, PLAY_H);
+          ctx.lineTo(gx + 12, PLAY_H);
+          ctx.lineTo(gx + 4, PLAY_H + 18);
+          ctx.lineTo(gx - 8, PLAY_H + 18);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Top border line
+        ctx.fillStyle = '#14532d';
+        ctx.fillRect(0, PLAY_H, LOGICAL_W, 3);
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.fillRect(0, PLAY_H + 18, LOGICAL_W, 3);
+      }
+
+      function drawBird() {
+        var b = currentBird();
+        ctx.save();
+        ctx.translate(BIRD_X, birdY);
+        ctx.rotate(birdAngle);
+
+        // Invulnerability blink
+        if (invulnT > 0 && Math.floor(invulnT * 16) % 2 === 0) {
+          ctx.globalAlpha = 0.55;
+        }
+
+        // Subtle squash & stretch
+        var sx = 1 + (squashT > 0 ? 0.1 : 0);
+        var sy = 1 - (squashT > 0 ? 0.08 : 0);
+        ctx.scale(sx, sy);
+
+        // Tail feathers
+        ctx.fillStyle = b.wing;
+        ctx.beginPath();
+        ctx.moveTo(-14, -2);
+        ctx.lineTo(-23, -7);
+        ctx.lineTo(-20, 2);
+        ctx.lineTo(-23, 7);
+        ctx.lineTo(-13, 5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Main body
+        ctx.fillStyle = b.body;
+        ctx.strokeStyle = '#18221e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 17, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Belly highlight
+        ctx.fillStyle = b.belly;
+        ctx.beginPath();
+        ctx.ellipse(2, 5, 11, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Flapping wing
+        var wingY = Math.sin(wingPhase) * 5;
+        ctx.fillStyle = b.wing;
+        ctx.beginPath();
+        ctx.ellipse(-4, 1 + wingY * 0.6, 9, 6, -0.25 + wingY * 0.05, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Eye
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(7, -4, 5.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(8.8, -4, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(9.5, -5.2, 1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Beak
+        ctx.fillStyle = b.accent;
+        ctx.beginPath();
+        ctx.moveTo(13, -1);
+        ctx.lineTo(23, 2);
+        ctx.lineTo(13, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Shield bubble aura around bird
+        if (hasShield) {
+          ctx.save();
+          ctx.translate(BIRD_X, birdY);
+          var pulse = 23 + Math.sin(idleT * 6) * 2;
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.9)';
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawInCanvasScore() {
+        if (state !== 'playing') return;
+        ctx.save();
+        ctx.font = '800 38px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.fillText(String(score), LOGICAL_W / 2 + 2, 22);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(String(score), LOGICAL_W / 2, 20);
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.save();
+
+        // Screen shake on hit/shield break
+        if (shakeT > 0) {
+          var mag = shakeT * 24;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        drawSky();
+
+        // Slow-mo subtle cyan vignette
+        if (slowmoT > 0) {
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.12)';
+          ctx.fillRect(0, 0, LOGICAL_W, PLAY_H);
+        }
+
+        // Pipes
+        for (var i = 0; i < pipes.length; i++) {
+          var p = pipes[i];
+          drawPipeColumn(p.x, 0, PIPE_W, p.topH, true, p.moving);
+          var botY = p.topH + p.gap;
+          drawPipeColumn(p.x, botY, PIPE_W, PLAY_H - botY, false, p.moving);
+        }
+
+        drawPickups();
+        drawGround();
+        drawBird();
+
+        // Particles
+        for (var j = 0; j < particles.length; j++) {
+          var pt = particles[j];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Floating popups
+        for (var u = 0; u < popups.length; u++) {
+          var pp = popups[u];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
+          ctx.font = '800 15px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.fillText(pp.text, pp.x + 1, pp.y + 1);
+          ctx.fillStyle = pp.color;
+          ctx.fillText(pp.text, pp.x, pp.y);
+          ctx.restore();
+        }
+
+        drawInCanvasScore();
+
+        // Collision flash
+        if (flashT > 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255,' + (flashT * 2.2).toFixed(2) + ')';
+          ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+        }
+
+        ctx.restore();
+      }
+
+      function loop(now) {
+        var dt = 0;
+        if (lastTime !== null) {
+          dt = Math.min((now - lastTime) / 1000, 0.05);
+        }
+        lastTime = now;
+        update(dt);
+        render();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // ---------- Event Listeners ----------
+      canvas.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        handlePlayAction();
+      });
+
+      startBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        ensureAudio();
+        resetRun(false);
+      });
+
+      resumeBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        togglePause();
+      });
+
+      retryBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (gameOverT >= GAME_OVER_DELAY) {
+          resetRun(false);
+        }
+      });
+
+      pauseBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (state === 'playing' || state === 'paused') {
+          togglePause();
+        }
+      });
+
+      bgmBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        bgmOn = !bgmOn;
+        writeStore('flappySkyBgm', bgmOn ? '1' : '0');
+        if (bgmOn) startBgmLoop();
+        else stopBgmLoop();
+        syncAudioButtons();
+      });
+
+      sfxBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        sfxOn = !sfxOn;
+        writeStore('flappySkySfx', sfxOn ? '1' : '0');
+        syncAudioButtons();
+        if (sfxOn) SFX.score();
+      });
+
+      resetBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        resetRun(true);
+      });
+
+      guideBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openGuide();
+      });
+
+      guideCloseBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeGuide();
+      });
+
+      guideModal.addEventListener('click', function (e) {
+        if (e.target === guideModal) closeGuide();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.repeat) return;
+        if (e.key === 'Escape') {
+          if (guideModal.classList.contains('open')) closeGuide();
+          else if (state === 'playing' || state === 'paused') togglePause();
+          return;
+        }
+        if (e.key === 'p' || e.key === 'P') {
+          if (!guideModal.classList.contains('open')) togglePause();
+          return;
+        }
+        if (e.key === 'm' || e.key === 'M') {
+          sfxBtn.click();
+          return;
+        }
+        if (e.key === 'b' || e.key === 'B') {
+          bgmBtn.click();
+          return;
+        }
+        if (e.key === 'r' || e.key === 'R') {
+          resetRun(true);
+          return;
+        }
+        if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          e.preventDefault();
+          handlePlayAction();
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // ---------- Init ----------
+      window.addEventListener('load', function () {
+        initScenery();
+        resizeCanvas();
+        renderBirdSelectors();
+        renderAchievements();
+        syncAudioButtons();
+        syncPauseButton();
+        syncHud();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
