@@ -1,0 +1,23 @@
+name: New game idea
+description: Suggest a game to add to the arcade
+labels: [game]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Working name / slug
+      placeholder: neon-breakout
+    validations:
+      required: true
+  - type: textarea
+    id: pitch
+    attributes:
+      label: Pitch
+      description: One or two sentences — what is it and why is it fun?
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: Planned stack
+      placeholder: Vanilla canvas / Phaser

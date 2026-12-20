@@ -1,3 +1,41 @@
 # pyarcade
 
-A collection of small games and experiments by [pyforgedev](https://github.com/pyforgedev).
+A monorepo of small, browser-playable games by [pyforgedev](https://github.com/pyforgedev).
+
+Every game lives in its own folder under `games/`, ships static files, and is playable straight from GitHub Pages.
+
+## Games
+
+<!-- Add one row per game, newest on top. The CI check verifies every folder in games/ is listed here. -->
+
+| Game | Description | Play | Stack |
+| --- | --- | --- | --- |
+| _coming soon_ | | | |
+
+## Structure
+
+```
+games/<slug>/      one self-contained game (README.md, index.html, thumbnail, src/)
+scripts/           repo maintenance checks
+.github/           CI, Pages deploy, PR/issue templates
+```
+
+Shared code is only extracted into `shared/` once at least two games actually duplicate it.
+
+## Run locally
+
+No build step. From the repo root:
+
+```
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000/games/<slug>/`.
+
+## Adding a game
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE) © pyforgedev
