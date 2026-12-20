@@ -12,5 +12,7 @@ Game-scoped entries use the game slug as scope, e.g. `Added (snake): ...`.
 - Repository structure: README, MIT license, contributing guide, CI, GitHub Pages deploy.
 - Root landing page (`index.html`) as the arcade hub.
 - Added (stackpulse): STACKPULSE — kinetic block-stacking puzzle (Endless, Sprint 40, Blitz 2:00, Pulse Core/Blast, touch controls).
+- Added (galaxy-shooter): Galaxy Shooter — vertical space shooter with enemy classes, upgrade drops and bosses every 5 stages.
+- CI and Pages deploy now build any game with a `package.json` (`npm ci && npm run build`) and publish its `dist/` output.
 
 [Unreleased]: https://github.com/pyforgedev/pyarcade/commits/main

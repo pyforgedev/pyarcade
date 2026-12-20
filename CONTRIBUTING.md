@@ -5,7 +5,7 @@ Thanks for wanting to add a game or fix one. Keep it small, static and playable.
 ## Adding a game
 
 1. Create `games/<slug>/` — slug is lowercase kebab-case (`snake`, `neon-breakout`).
-2. Make it self-contained and static: entry point is `index.html`, no build step required to play.
+2. Make it self-contained: entry point is `index.html`. Either a single static file (no build) or a project with `package.json` whose `npm run build` outputs to `dist/` (CI builds it and publishes `dist/` in place of the folder; the Vite config should bundle to one file, e.g. `vite-plugin-singlefile`, so no absolute asset paths break under `games/<slug>/`).
 3. Include a `README.md` (what it is, controls, how to run, live URL) and a `thumbnail.png` (or `.jpg`).
 4. List it in the root `README.md` games table.
 5. Add a line under `[Unreleased]` in `CHANGELOG.md`: `Added (<slug>): ...`.

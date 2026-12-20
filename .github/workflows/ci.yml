@@ -17,3 +17,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 scripts/check_structure.py
+
+  build-games:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build games with a package.json
+        run: |
+          for dir in games/*/; do
+            if [ -f "$dir/package.json" ]; then
+              echo "::group::build $dir"
+              (cd "$dir" && npm ci --no-audit --no-fund && npm run build)
+              echo "::endgroup::"
+            fi
+          done

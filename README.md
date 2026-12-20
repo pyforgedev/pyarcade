@@ -11,6 +11,7 @@ Every game lives in its own folder under `games/`, ships static files, and is pl
 | Game | Description | Play | Stack |
 | --- | --- | --- | --- |
 | [STACKPULSE](games/stackpulse/) | Kinetic block-stacking puzzle: 3 modes, Pulse Core, Pulse Blast | [Play](https://pyforgedev.github.io/pyarcade/games/stackpulse/) | Vanilla JS canvas |
+| [Galaxy Shooter](games/galaxy-shooter/) | Vertical space shooter: alien waves, upgrades, bosses every 5 stages | [Play](https://pyforgedev.github.io/pyarcade/games/galaxy-shooter/) | React + Vite + Canvas |
 
 ## Structure
 
@@ -31,7 +32,7 @@ No build step. From the repo root:
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000/games/<slug>/`.
+Then open `http://localhost:8000/games/<slug>/`. Single-file games need nothing else; a game with a `package.json` must be built first (`cd games/<slug> && npm ci && npm run build`) — the deploy pipeline publishes its `dist/`.
 
 ## Adding a game
 

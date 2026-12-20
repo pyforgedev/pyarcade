@@ -22,12 +22,23 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - uses: actions/configure-pages@v5
       - name: Stage site (only public files)
         run: |
           mkdir -p _site/games
           cp index.html _site/
-          find games -mindepth 1 -maxdepth 1 -type d -exec cp -r {} _site/games/ \;
+          for dir in games/*/; do
+            slug=$(basename "$dir")
+            if [ -f "$dir/package.json" ]; then
+              (cd "$dir" && npm ci --no-audit --no-fund && npm run build)
+              cp -r "$dir/dist/." "_site/games/$slug/"
+            else
+              cp -r "$dir" "_site/games/$slug"
+            fi
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
