@@ -10,5 +10,6 @@ Game-scoped entries use the game slug as scope, e.g. `Added (snake): ...`.
 ### Added
 
 - Repository structure: README, MIT license, contributing guide, CI, GitHub Pages deploy.
+- Root landing page (`index.html`) as the arcade hub.
 
 [Unreleased]: https://github.com/pyforgedev/pyarcade/commits/main

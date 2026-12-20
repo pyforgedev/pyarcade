@@ -15,6 +15,7 @@ Every game lives in its own folder under `games/`, ships static files, and is pl
 ## Structure
 
 ```
+index.html         GitHub Pages landing page (arcade hub linking every game)
 games/<slug>/      one self-contained game (README.md, index.html, thumbnail, src/)
 scripts/           repo maintenance checks
 .github/           CI, Pages deploy, PR/issue templates

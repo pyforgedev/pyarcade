@@ -15,6 +15,9 @@ def main() -> int:
     linked = set(re.findall(r"\(games/([a-z0-9-]+)/", readme_text))
     games = sorted(p for p in games_dir.iterdir() if p.is_dir()) if games_dir.is_dir() else []
 
+    if not (ROOT / "index.html").is_file():
+        errors.append("root index.html is missing (GitHub Pages landing page)")
+
     for game in games:
         if not SLUG_RE.match(game.name):
             errors.append(f"games/{game.name}: folder name must be lowercase kebab-case")
