@@ -15,6 +15,7 @@ Every game lives in its own folder under `games/`, ships static files, and is pl
 | [Flappy Sky](games/flappy-sky/) | Flappy-style flyer: 3 birds, power-ups, dynamic sky, moving pipes | [Play](https://pyforgedev.github.io/pyarcade/games/flappy-sky/) | Vanilla JS canvas |
 | [Snake.js](games/snake-js/) | Snake: 3 modes, combo multiplier, special pickups, 3 skins | [Play](https://pyforgedev.github.io/pyarcade/games/snake-js/) | Vanilla JS canvas |
 | [Balloon Pop](games/balloon-pop/) | Balloon shooter: Time Attack & Survival, 3 weapons, 5 balloon types | [Play](https://pyforgedev.github.io/pyarcade/games/balloon-pop/) | Vanilla JS canvas |
+| [Bastion Grid](games/bastion-grid/) | Tower defense: synergy grid, 3 commanders, 15-wave campaign, bosses | [Play](https://pyforgedev.github.io/pyarcade/games/bastion-grid/) | Vanilla JS canvas |
 
 ## Structure
 
